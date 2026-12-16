@@ -1143,6 +1143,15 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                     <button type="button" onclick="copyTextFromEl('sql-upgrade-snippet')" class="mt-1.5 bg-slate-800 text-white px-3 py-1 rounded-lg font-bold">نسخ كود SQL</button>
                 </details>
 
+                <!-- كود SQL السريع لحل صلاحيات إلغاء وتحديث الحجوزات للمرضى (RLS) -->
+                <details class="bg-rose-50/70 border border-rose-200 rounded-xl p-2.5 text-[11px]">
+                    <summary class="font-extrabold text-rose-800 cursor-pointer">حل مشكلة عدم سماع إلغاء الحجز (صلاحيات Supabase RLS)</summary>
+                    <p class="text-[10px] text-rose-700 mt-1 font-semibold">إذا رفضت قاعدة البيانات إلغاء المريض لحجزه، انسخ هذا السطر ونفذه في SQL Editor في Supabase:</p>
+                    <textarea id="sql-rls-snippet" readonly rows="3" class="mt-1.5 w-full p-2 bg-slate-900 text-amber-300 font-mono text-[10px] rounded-lg" dir="ltr">ALTER TABLE queue_items DROP CONSTRAINT IF EXISTS queue_items_status_check;
+CREATE POLICY "Allow public queue updates" ON queue_items FOR UPDATE USING (true) WITH CHECK (true);</textarea>
+                    <button type="button" onclick="copyTextFromEl('sql-rls-snippet')" class="mt-1.5 bg-rose-700 text-white px-3 py-1 rounded-lg font-bold">نسخ كود الصلاحيات</button>
+                </details>
+
                 <button type="submit" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-extrabold py-3 rounded-xl text-sm transition active:scale-95">
                     حفظ بيانات العيادة
                 </button>
@@ -1193,214 +1202,13 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
 
     <script>
         // ============================================================
-        // إعدادات الاتصال بـ Supabase
-        // ============================================================
-        const SUPABASE_URL = 'https://uzrxmggcoscnxgfblmce.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_pm46j-WPoY2JhCPtVtRRjg_cX--x2VP';
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-        const DAY_NAMES_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-
-        // متغيرات الحالة
-        let currentUser = null;
-        let currentClinic = null;
-        let availablePublicClinics = [];
-        let openedProfileClinic = null;
-        let selectedBookingDoctor = null;
-        let targetBookingDateStr = null;
-        let allClinicQueueItems = [];
-        let dashboardQueueFilter = 'today';
-        let patientsList = [];
-        let photosList = [];
-        let preparedImages = { before: null, after: null };
-        let publicRefreshTimer = null;
-        let dashboardPollTimer = null;
-        let activePatientPhone = localStorage.getItem('eyadati_patient_phone') || '';
-        let patientBookingsCache = [];
-        let activePatientHistoryTab = 'active';
-        let pendingCancelContext = null; // { id, source: 'patient_portal' | 'public_tracker' | 'clinic_dashboard', slug, ticket, date }
-
-        // ============================================================
-        // دوال مساعدة ذكية وتوليد رموز فريدة بلا تصادم
-        // ============================================================
-        function generateUniqueSlug(prefix = 'clinic') {
-            const randPart = Math.random().toString(36).substring(2, 7);
-            const timePart = Date.now().toString(36).slice(-3);
-            return `${prefix}-${randPart}${timePart}`;
-        }
-
-        function normalizeArabicNumerals(str) {
-            if (!str) return '';
-            return String(str).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-        }
-
-        function normalizePhone(phone) {
-            let digits = normalizeArabicNumerals(phone).replace(/\D/g, '');
-            if (digits.startsWith('201') && digits.length === 12) digits = digits.substring(1);
-            return digits;
-        }
-
-        function formatWaPhone(phone) {
-            let clean = normalizeArabicNumerals(phone).replace(/\D/g, '');
-            if (clean.startsWith('01')) clean = '2' + clean;
-            return clean;
-        }
-
-        function getTodayStr() {
-            const d = new Date();
-            const offset = d.getTimezoneOffset() * 60000;
-            return new Date(d.getTime() - offset).toISOString().split('T')[0];
-        }
-
-        function formatArabicDate(dateStr) {
-            if (!dateStr) return 'اليوم';
-            if (dateStr === getTodayStr()) return `اليوم (${dateStr})`;
-            const d = new Date(dateStr + 'T12:00:00');
-            return `${DAY_NAMES_AR[d.getDay()]} ${dateStr}`;
-        }
-
-        // استخراج بيانات المركز الطبي وقائمة الأطباء (من Supabase أو التخزين المرن)
-        function enrichClinicData(c) {
-            if (!c) return c;
-            let localMeta = {};
-            try {
-                const allLocal = JSON.parse(localStorage.getItem('eyadati_clinics_meta') || '{}');
-                localMeta = allLocal[c.id] || allLocal[c.public_slug] || {};
-            } catch (e) {}
-
-            let doctors = Array.isArray(c.doctors_json) ? c.doctors_json
-                : (Array.isArray(localMeta.doctors) ? localMeta.doctors : []);
-
-            if (doctors.length === 0) {
-                doctors = [{
-                    id: 'doc-default-' + (c.id || '1'),
-                    name: c.clinic_name || 'الطبيب المعالج',
-                    specialty: c.specialty || 'كشف عام',
-                    fee: '',
-                    working_days: c.working_days || localMeta.working_days || '6,0,1,2,3,4',
-                    working_hours: c.working_hours || localMeta.working_hours || 'من 4 مساءً إلى 10 مساءً'
-                }];
-            }
-
-            return {
-                ...c,
-                country: c.country || localMeta.country || 'مصر',
-                city: c.city || localMeta.city || '',
-                address: c.address || localMeta.address || '',
-                maps_url: c.maps_url || localMeta.maps_url || '',
-                subscription_tier: c.subscription_tier || localMeta.subscription_tier || 'pro',
-                doctors
-            };
-        }
-
-        function saveLocalClinicMeta(clinicObj) {
-            try {
-                const allLocal = JSON.parse(localStorage.getItem('eyadati_clinics_meta') || '{}');
-                const meta = {
-                    country: clinicObj.country,
-                    city: clinicObj.city,
-                    address: clinicObj.address,
-                    maps_url: clinicObj.maps_url,
-                    subscription_tier: clinicObj.subscription_tier,
-                    doctors: clinicObj.doctors
-                };
-                if (clinicObj.id) allLocal[clinicObj.id] = meta;
-                if (clinicObj.public_slug) allLocal[clinicObj.public_slug] = meta;
-                localStorage.setItem('eyadati_clinics_meta', JSON.stringify(allLocal));
-            } catch (e) {}
-        }
-
-        // استخراج الاسم النظيف ونوع الزيارة واسم الطبيب من سجل الطابور
-        function parseQueueItemDisplay(item) {
-            let rawName = item.patient_name || '';
-            let isOnline = rawName.includes('(حجز أونلاين)');
-            rawName = rawName.replace(' (حجز أونلاين)', '').trim();
-
-            let doctorName = item.doctor_name || '';
-            const docMatch = rawName.match(/\{(.*?)\}/);
-            if (docMatch) {
-                if (!doctorName) doctorName = docMatch[1];
-                rawName = rawName.replace(docMatch[0], '').trim();
-            }
-
-            let visitType = item.visit_type || '';
-            const tagMatch = rawName.match(/\[(.*?)\]/);
-            if (tagMatch) {
-                if (!visitType) visitType = tagMatch[1];
-                rawName = rawName.replace(tagMatch[0], '').trim();
-            }
-
-            return {
-                cleanName: rawName,
-                visitType: visitType || 'كشف أول مرة',
-                doctorName: doctorName,
-                isOnline
-            };
-        }
-
-        async function safeInsert(table, payload, fallbackPayload) {
-            const res = await supabaseClient.from(table).insert([payload]).select().single();
-            if (res.error && res.error.message && (res.error.message.includes('column') || res.error.message.includes('schema cache'))) {
-                return await supabaseClient.from(table).insert([fallbackPayload]).select().single();
-            }
-            return res;
-        }
-
-        async function safeUpdate(table, id, payload, fallbackPayload) {
-            const res = await supabaseClient.from(table).update(payload).eq('id', id);
-            if (res.error && res.error.message && (res.error.message.includes('column') || res.error.message.includes('schema cache'))) {
-                return await supabaseClient.from(table).update(fallbackPayload).eq('id', id);
-            }
-            return res;
-        }
-
-        function showToast(msg) {
-            const el = document.getElementById('toast');
-            document.getElementById('toast-msg').textContent = msg;
-            el.classList.remove('opacity-0', 'translate-y-[-10px]');
-            el.classList.add('opacity-100', 'translate-y-0');
-            setTimeout(() => {
-                el.classList.remove('opacity-100', 'translate-y-0');
-                el.classList.add('opacity-0', 'translate-y-[-10px]');
-            }, 3400);
-        }
-
-        function openModal(id) {
-            document.getElementById(id).classList.remove('hidden');
-            document.getElementById(id).classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-            document.getElementById(id).classList.remove('flex');
-        }
-
-        function copyTextFromEl(elId) {
-            const el = document.getElementById(elId);
-            el.select();
-            document.execCommand('copy');
-            showToast('تم نسخ النص بنجاح');
-        }
-
-        function copyRawText(text, toastMessage = 'تم النسخ بنجاح') {
-            const tmp = document.createElement('textarea');
-            tmp.value = text;
-            document.body.appendChild(tmp);
-            tmp.select();
-            document.execCommand('copy');
-            document.body.removeChild(tmp);
-            showToast(toastMessage);
-        }
-
-        // ============================================================
-        // آلية إلغاء الحجز الموحدة (من طرف المريض أو العيادة) + تحريك الطابور تلقائياً
+        // آلية إلغاء الحجز الموحدة (من طرف المريض أو العيادة) + تحريك الطابور وإعادة الترقيم تلقائياً
         // ============================================================
         function promptCancelBooking(itemId, source, extra = {}) {
             pendingCancelContext = { id: itemId, source, ...extra };
             const descEl = document.getElementById('cancel-modal-desc');
             if (source === 'clinic_dashboard') {
-                descEl.textContent = `هل تريد إلغاء حجز المريض "${extra.patientName || ''}" (تذكرة #${extra.ticket || ''})؟ سيتم تحريك الدور للمرضى التاليين في الطابور تلقائياً.`;
+                descEl.textContent = `هل تريد إلغاء حجز المريض "${extra.patientName || ''}" (تذكرة #${extra.ticket || ''})؟ سيتم إخلاء الدور وتحريك الترتيب للمرضى التاليين تلقائياً.`;
             } else {
                 descEl.textContent = 'هل أنت متأكد من إلغاء حجزك؟ سيتم إخلاء رقم دورك فوراً ليتقدم المرضى التاليون في الطابور.';
             }
@@ -1415,17 +1223,58 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
 
             const ctx = pendingCancelContext;
             try {
-                // تحديث حالة الحجز إلى 'cancelled' في Supabase ليسمع فوراً عند الجميع
-                const { error } = await supabaseClient
+                // 1. تنفيذ التحديث مع .select() للتحقق من أن قاعدة البيانات قبلت التغيير فعلياً ولم تمنعه قيود RLS
+                const { data: updatedRows, error } = await supabaseClient
                     .from('queue_items')
                     .update({ status: 'cancelled' })
-                    .eq('id', ctx.id);
+                    .eq('id', ctx.id)
+                    .select();
 
-                if (error) throw error;
+                if (error) {
+                    if (error.message && (error.message.includes('check constraint') || error.message.includes('status'))) {
+                        throw new Error('قاعدة البيانات ترفض حالة cancelled — يرجى تنفيذ كود SQL من إعدادات العيادة لتحديث القيد.');
+                    }
+                    throw error;
+                }
+
+                // 2. إذا رجعت مصفوفة فارغة فهذا يعني أن سياسة الأمان RLS تمنع التحديث من الزوار
+                if (!updatedRows || updatedRows.length === 0) {
+                    throw new Error('لم يتم السماح بتحديث الحجز في Supabase (RLS). افتح إعدادات العيادة وانسخ كود صلاحيات RLS.');
+                }
+
+                const cancelledItem = updatedRows[0];
+
+                // 3. إعادة ترقيم أدوار المرضى المنتظرين التاليين في نفس اليوم والطبيب تلقائياً لتحديث أرقام التذاكر
+                const { data: sameDayItems } = await supabaseClient
+                    .from('queue_items')
+                    .select('*')
+                    .eq('clinic_id', cancelledItem.clinic_id)
+                    .eq('queue_date', cancelledItem.queue_date)
+                    .eq('status', 'waiting')
+                    .gt('ticket_number', cancelledItem.ticket_number)
+                    .order('ticket_number', { ascending: true });
+
+                if (sameDayItems && sameDayItems.length > 0) {
+                    const cancelledDoc = parseQueueItemDisplay(cancelledItem).doctorName;
+                    for (const nextItem of sameDayItems) {
+                        const nextDoc = parseQueueItemDisplay(nextItem).doctorName;
+                        if (!cancelledDoc || nextDoc === cancelledDoc) {
+                            await supabaseClient
+                                .from('queue_items')
+                                .update({ ticket_number: Math.max(1, nextItem.ticket_number - 1) })
+                                .eq('id', nextItem.id);
+                        }
+                    }
+                }
+
+                // 4. تحديث الحالة المحلية فوراً (Optimistic Update)
+                const localTarget = allClinicQueueItems.find(i => String(i.id) === String(ctx.id));
+                if (localTarget) localTarget.status = 'cancelled';
 
                 closeModal('modal-cancel-booking');
-                showToast('تم إلغاء الحجز بنجاح وتحديث ترتيب الطابور تلقائياً');
+                showToast('تم إلغاء الحجز وتحديث ترتيب الطابور تلقائياً');
 
+                // 5. إعادة جلب البيانات وتحديث الواجهة المفتوحة لحظياً
                 if (ctx.source === 'clinic_dashboard') {
                     await loadAllClinicData(false);
                 } else if (ctx.source === 'public_tracker') {
@@ -1436,7 +1285,9 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                     }
                 }
             } catch (err) {
-                showToast('تعذر إلغاء الحجز: ' + err.message);
+                console.error('Cancellation Error:', err);
+                closeModal('modal-cancel-booking');
+                showToast(err.message || 'تعذر إلغاء الحجز، تأكد من صلاحيات التحديث');
             } finally {
                 btn.disabled = false;
                 btn.textContent = 'نعم، إلغاء الحجز';
