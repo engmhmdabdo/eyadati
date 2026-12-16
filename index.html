@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="عيادتي برو - إدارة طابور الانتظار المباشر، متابعة الجلسات والأقساط، وصور قبل وبعد للعيادات">
+    <link rel="manifest" href="manifest.json">
+    <title>عيادتي برو | إدارة العيادات والحجز المباشر</title>
+
+    <!-- خط Cairo العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- مكتبة Supabase v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- مكتبة QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        },
+                        whatsapp: {
+                            500: '#25D366',
+                            600: '#128C7E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+
+        /* أداة مقارنة الصور قبل وبعد بالسحب التفاعلي */
+        .ba-container {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+            border-radius: 1rem;
+            user-select: none;
+            touch-action: none;
+            background: #e2e8f0;
+        }
+        .ba-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .ba-before-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 50%;
+            overflow: hidden;
+            z-index: 2;
+        }
+        .ba-before-wrapper img {
+            width: 100%;
+            max-width: none;
+            height: 100%;
+            object-fit: cover;
+        }
+        .ba-slider-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 3px;
+            background: #ffffff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.45);
+            z-index: 3;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+        .ba-slider-handle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 38px;
+            height: 38px;
+            background: #0f766e;
+            color: white;
+            border: 3px solid white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 4;
+            cursor: ew-resize;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.75; }
+            50% { transform: scale(1.06); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.75; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen">
+
+    <!-- شاشة التحميل الأولية -->
+    <div id="global-loader" class="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center gap-3">
+        <div class="w-12 h-12 border-4 border-brand-200 border-t-brand-700 rounded-full animate-spin"></div>
+        <p class="text-sm font-bold text-slate-600">جاري الاتصال بـ عيادتي برو...</p>
+    </div>
+
+    <!-- ============================================================
+         1. شاشة البداية المزدوجة (حجز المريض الذاتي + دخول العيادات)
+         ============================================================ -->
+    <div id="landing-screen" class="hidden min-h-screen flex flex-col justify-between py-6 px-4 max-w-lg mx-auto">
+        <div class="space-y-4">
+            <!-- رأس البوابة -->
+            <div class="text-center space-y-1.5 pt-1">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 text-white flex items-center justify-center shadow-lg shadow-brand-700/25">
+                    <i data-lucide="stethoscope" class="w-7 h-7"></i>
+                </div>
+                <h1 class="text-2xl font-black text-slate-900">عيادتي برو</h1>
+                <p class="text-xs text-slate-500 font-semibold">احجز دورك وتابع الطابور مباشرة أو أدِر عيادتك بسهولة</p>
+            </div>
+
+            <!-- أزرار التبديل الرئيسية: مريض أم عيادة -->
+            <div class="grid grid-cols-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <button type="button" onclick="switchLandingRole('patient')" id="role-btn-patient" class="py-3 rounded-xl text-xs font-extrabold bg-brand-700 text-white shadow-sm flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                    <span>أنا مريض (حجز / متابعة)</span>
+                </button>
+                <button type="button" onclick="switchLandingRole('clinic')" id="role-btn-clinic" class="py-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="building-2" class="w-4 h-4"></i>
+                    <span>دخول العيادات والأطباء</span>
+                </button>
+            </div>
+
+            <!-- ====================================================
+                 قسم أ: بوابة حجز المريض الذاتي ومتابعة الدور
+                 ==================================================== -->
+            <div id="role-panel-patient" class="space-y-4">
+                <!-- استعادة تذكرة نشطة محفوظة على الهاتف -->
+                <div id="saved-ticket-banner" class="hidden bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-emerald-900 truncate" id="saved-ticket-title">لديك تذكرة حجز نشطة اليوم</div>
+                        <div class="text-[11px] text-emerald-700 font-semibold" id="saved-ticket-sub">اضغط لمتابعة دورك المباشر</div>
+                    </div>
+                    <button type="button" onclick="resumeSavedTicket()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shrink-0 shadow-sm">
+                        متابعة دوري
+                    </button>
+                </div>
+
+                <!-- بطاقة اختيار العيادة -->
+                <div class="bg-white rounded-3xl border border-slate-200/90 shadow-lg p-5 space-y-4">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-1.5">
+                            <i data-lucide="search" class="w-4 h-4 text-brand-700"></i>
+                            <span>اختر العيادة أو الطبيب</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">ابحث برقم هاتف العيادة أو الكود أو اختر من القائمة</p>
+                    </div>
+
+                    <form onsubmit="searchClinicForPatient(event)" class="flex gap-2">
+                        <input type="text" id="patient-clinic-query" placeholder="رقم هاتف العيادة (010...) أو الكود" class="flex-1 px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-600 focus:bg-white">
+                        <button type="submit" id="btn-search-clinic" class="bg-brand-700 hover:bg-brand-800 text-white font-extrabold px-4 py-3 rounded-xl text-xs shrink-0 shadow-sm transition active:scale-95">
+                            بحث
+                        </button>
+                    </form>
+
+                    <!-- قائمة الاختيار السريع للعيادات -->
+                    <div class="space-y-1.5">
+                        <label class="block text-[11px] font-bold text-slate-500">أو اختر مباشرة من العيادات المسجلة:</label>
+                        <select id="quick-clinics-select" onchange="selectClinicFromDropdown(this.value)" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-brand-600">
+                            <option value="">-- جاري تحميل العيادات المتاحة --</option>
+                        </select>
+                    </div>
+
+                    <div id="patient-search-alert" class="hidden p-3 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200"></div>
+                </div>
+
+                <!-- بطاقة العيادة المختارة + الحجز الفوري + الاستعلام برقم المريض -->
+                <div id="selected-clinic-booking-card" class="hidden bg-white rounded-3xl border-2 border-brand-600 shadow-xl overflow-hidden">
+                    <div class="bg-gradient-to-br from-brand-700 to-brand-900 text-white p-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <span id="book-clinic-specialty" class="inline-block bg-white/20 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full mb-1"></span>
+                                <h3 id="book-clinic-name" class="text-lg font-black"></h3>
+                            </div>
+                            <div class="text-left bg-white/10 px-3 py-1.5 rounded-2xl">
+                                <div class="text-[10px] text-brand-100">بالانتظار حالياً</div>
+                                <div id="book-clinic-waiting" class="text-lg font-black text-center">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form onsubmit="submitPatientSelfBooking(event)" class="p-5 space-y-3.5">
+                        <div class="bg-brand-50/80 border border-brand-200 rounded-2xl p-3 flex items-center justify-between text-xs">
+                            <span class="text-brand-800 font-bold">رقم الدور المتاح الآن:</span>
+                            <span id="book-next-ticket" class="font-black text-base text-brand-700">#1</span>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">اسم المريض بالكامل *</label>
+                            <input type="text" id="self-book-name" required placeholder="اكتب اسمك الثلاثي" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-600 focus:bg-white">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">رقم الموبايل (واتساب) *</label>
+                            <input type="tel" id="self-book-phone" required placeholder="010xxxxxxxx" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left focus:outline-none focus:border-brand-600 focus:bg-white" dir="ltr">
+                        </div>
+
+                        <button type="submit" id="btn-confirm-self-book" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-md shadow-brand-700/20 flex items-center justify-center gap-2 transition active:scale-95">
+                            <span>احجز دورك الآن</span>
+                            <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+
+                    <!-- استعلام سريع لحجز مسبق اليوم -->
+                    <div class="bg-slate-50 border-t border-slate-200/80 p-4 space-y-2">
+                        <div class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+                            <i data-lucide="ticket" class="w-3.5 h-3.5 text-brand-700"></i>
+                            <span>لديك حجز مسبق اليوم في هذه العيادة؟</span>
+                        </div>
+                        <form onsubmit="lookupExistingTicket(event)" class="flex gap-2">
+                            <input type="text" id="lookup-ticket-input" required placeholder="أدخل رقم تذكرتك أو موبايلك" class="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-brand-600">
+                            <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-3.5 py-2 rounded-xl text-xs shrink-0">
+                                عرض دوري
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====================================================
+                 قسم ب: دخول العيادات والأطباء (تسجيل الدخول / إنشاء عيادة)
+                 ==================================================== -->
+            <div id="role-panel-clinic" class="hidden bg-white rounded-3xl border border-slate-200/90 shadow-xl p-5 space-y-4">
+                <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl">
+                    <button type="button" onclick="switchAuthTab('login')" id="btn-auth-login" class="py-2.5 rounded-xl text-xs font-extrabold bg-white text-brand-700 shadow-sm transition">
+                        تسجيل الدخول
+                    </button>
+                    <button type="button" onclick="switchAuthTab('register')" id="btn-auth-register" class="py-2.5 rounded-xl text-xs font-extrabold text-slate-500 hover:text-slate-700 transition">
+                        تسجيل عيادة جديدة
+                    </button>
+                </div>
+
+                <div id="auth-alert" class="hidden p-3.5 rounded-2xl text-xs font-bold leading-relaxed"></div>
+
+                <!-- نموذج تسجيل الدخول -->
+                <form id="form-login" onsubmit="handleLogin(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+                        <input type="email" id="login-email" required placeholder="doctor@clinic.com" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left focus:outline-none focus:border-brand-600 focus:bg-white" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left focus:outline-none focus:border-brand-600 focus:bg-white" dir="ltr">
+                    </div>
+                    <button type="submit" id="login-submit-btn" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-md shadow-brand-700/20 flex items-center justify-center gap-2 transition active:scale-95">
+                        <span>دخول لوحة العيادة</span>
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </button>
+                </form>
+
+                <!-- نموذج إنشاء عيادة جديدة -->
+                <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">اسم العيادة / الطبيب</label>
+                            <input type="text" id="reg-clinic-name" oninput="autoGenerateSlug(this.value)" required placeholder="مثال: عيادة د. أحمد كمال" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">التخصص</label>
+                            <select id="reg-specialty" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:border-brand-600">
+                                <option value="أسنان">🦷 طب وتجميل الأسنان</option>
+                                <option value="جلدية وتجميل">✨ جلدية وليزر وتجميل</option>
+                                <option value="علاج طبيعي">🦴 علاج طبيعي وتأهيل</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">رقم تليفون / واتساب العيادة</label>
+                            <input type="tel" id="reg-whatsapp" required placeholder="010xxxxxxxx" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left focus:outline-none focus:border-brand-600" dir="ltr">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">كود العيادة القصير (إنجليزي)</label>
+                            <input type="text" id="reg-slug" required pattern="[a-z0-9\-]+" placeholder="dr-ahmed" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left font-mono focus:outline-none focus:border-brand-600" dir="ltr">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">رابط الدفع InstaPay (اختياري)</label>
+                        <input type="text" id="reg-instapay" placeholder="https://ipn.eg/S/yourname/instapay" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left focus:outline-none focus:border-brand-600" dir="ltr">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+                            <input type="email" id="reg-email" required placeholder="clinic@mail.com" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left focus:outline-none focus:border-brand-600" dir="ltr">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور (6 أحرف+)</label>
+                            <input type="password" id="reg-password" required minlength="6" placeholder="••••••" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left focus:outline-none focus:border-brand-600" dir="ltr">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="reg-submit-btn" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-md shadow-brand-700/20 flex items-center justify-center gap-2 transition active:scale-95">
+                        <span>إنشاء حساب العيادة (14 يوم مجاناً)</span>
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <p class="text-center text-[11px] text-slate-400 font-semibold pt-6">عيادتي برو • نظام إدارة العيادات التخصصية</p>
+    </div>
+
+    <!-- ============================================================
+         2. شاشة متابعة الدور الحية للمريض (Public Live Queue View)
+         ============================================================ -->
+    <div id="public-patient-screen" class="hidden min-h-screen bg-slate-100 py-6 px-4 flex flex-col justify-between max-w-lg mx-auto">
+        <div class="space-y-4">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
+                <div class="bg-gradient-to-br from-brand-700 to-brand-900 text-white p-6 text-center">
+                    <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold mb-3">
+                        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-ping"></span>
+                        <span>متابعة الطابور المباشر (تحديث تلقائي)</span>
+                    </div>
+                    <h1 id="pub-clinic-name" class="text-2xl font-extrabold">جاري التحميل...</h1>
+                    <p id="pub-clinic-specialty" class="text-brand-100 text-xs font-semibold mt-1"></p>
+                </div>
+
+                <div id="pub-queue-body" class="p-6 text-center space-y-5">
+                    <!-- يتم تعبئتها ديناميكياً -->
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center pt-6 pb-2 space-y-2">
+            <button type="button" onclick="goToLandingPatient()" class="text-xs text-brand-700 hover:underline font-extrabold block mx-auto">
+                + حجز دور جديد / رجوع للرئيسية
+            </button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         3. لوحة تحكم العيادة الرئيسية (3 شاشات فقط + الإعدادات)
+         ============================================================ -->
+    <div id="dashboard-screen" class="hidden pb-24">
+        <!-- الشريط العلوي -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+            <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center text-white shadow-sm shrink-0">
+                        <i data-lucide="activity" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 id="header-clinic-name" class="font-extrabold text-base text-slate-900 truncate">عيادتي برو</h1>
+                        <div class="flex items-center gap-1.5 text-[11px] text-slate-500 font-semibold">
+                            <span id="header-specialty" class="bg-brand-50 text-brand-700 px-2 py-0.5 rounded-md font-bold">أسنان</span>
+                            <span class="font-mono text-slate-600 font-bold" id="header-slug-badge"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="copySelfBookingLink()" title="نسخ رابط الحجز للمرضى" class="bg-brand-50 hover:bg-brand-100 text-brand-800 px-2.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1 transition active:scale-95">
+                        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">نسخ رابط الحجز للمرضى</span>
+                        <span class="sm:hidden">رابط الحجز</span>
+                    </button>
+                    <button onclick="openClinicSettings()" title="إعدادات العيادة" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="handleLogout()" title="تسجيل الخروج" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- محتوى الشاشات الثلاث -->
+        <main class="max-w-lg mx-auto px-4 pt-4">
+
+            <!-- الشاشة 1: طابور الانتظار المباشر -->
+            <section id="tab-queue" class="space-y-4">
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div class="text-[11px] text-slate-500 font-semibold">بالانتظار</div>
+                        <div id="stat-waiting-count" class="text-2xl font-black text-amber-600 mt-0.5">0</div>
+                        <div class="text-[11px] text-slate-400 font-bold">في الطابور</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-brand-600 to-brand-800 text-white p-3.5 rounded-2xl shadow-md shadow-brand-700/20">
+                        <div class="text-[11px] text-brand-100 font-semibold">بالداخل حالياً</div>
+                        <div id="stat-current-num" class="text-2xl font-black mt-0.5">--</div>
+                        <div id="stat-current-name" class="text-[11px] text-brand-100 truncate">متاح</div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div class="text-[11px] text-slate-500 font-semibold">تم الكشف</div>
+                        <div id="stat-done-count" class="text-2xl font-black text-emerald-600 mt-0.5">0</div>
+                        <div class="text-[11px] text-slate-400 font-bold">زيارات اليوم</div>
+                    </div>
+                </div>
+
+                <!-- إضافة مريض للطابور يدوياً -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-extrabold text-slate-800 text-sm flex items-center gap-1.5">
+                            <i data-lucide="user-plus" class="w-4 h-4 text-brand-700"></i>
+                            <span>إضافة مريض للطابور</span>
+                        </h2>
+                        <span id="next-ticket-badge" class="text-xs bg-brand-50 text-brand-700 px-2.5 py-0.5 rounded-lg font-extrabold">الدور التالي: #1</span>
+                    </div>
+                    <form onsubmit="addQueueItem(event)" class="space-y-2.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input type="text" id="q-name" required placeholder="اسم المريض" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-600 focus:bg-white">
+                            <input type="tel" id="q-phone" placeholder="رقم الواتساب (اختياري)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left focus:outline-none focus:border-brand-600 focus:bg-white" dir="ltr">
+                        </div>
+                        <button type="submit" id="btn-add-queue" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-extrabold py-2.5 px-4 rounded-xl text-sm shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>حجز دور وإضافة للطابور</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- قائمة طابور اليوم -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between px-1">
+                        <h3 class="font-extrabold text-slate-700 text-xs">طابور اليوم المباشر</h3>
+                        <button onclick="loadAllClinicData(true)" class="text-xs text-brand-700 font-bold flex items-center gap-1 hover:underline">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                            <span>تحديث</span>
+                        </button>
+                    </div>
+                    <div id="queue-list" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- الشاشة 2: الجلسات والأقساط -->
+            <section id="tab-patients" class="hidden space-y-4">
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="font-extrabold text-slate-800 text-base">الجلسات والأقساط</h2>
+                            <p class="text-xs text-slate-500">متابعة رصيد الجلسات والتحصيل عبر واتساب و QR</p>
+                        </div>
+                        <button onclick="openModal('modal-new-patient')" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition active:scale-95">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>باقة جديدة</span>
+                        </button>
+                    </div>
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-3"></i>
+                        <input type="text" id="patients-search" oninput="renderPatients()" placeholder="بحث باسم المريض أو رقم الهاتف..." class="w-full pr-10 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-600 focus:bg-white">
+                    </div>
+                </div>
+
+                <div id="patients-list" class="space-y-3"></div>
+            </section>
+
+            <!-- الشاشة 3: صور قبل وبعد -->
+            <section id="tab-photos" class="hidden space-y-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-extrabold text-slate-800 text-base">صور "قبل وبعد"</h2>
+                            <p class="text-xs text-slate-500">توثيق الحالات ومقارنتها في ملف المريض</p>
+                        </div>
+                        <button onclick="openNewPhotoModal()" class="bg-brand-700 hover:bg-brand-800 text-white font-extrabold px-3.5 py-2.5 rounded-xl text-xs flex items-center gap-1.5 shrink-0 shadow-sm transition active:scale-95">
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                            <span>رفع صور حالة</span>
+                        </button>
+                    </div>
+                    <select id="photos-filter-patient" onchange="renderPhotos()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-brand-600">
+                        <option value="all">عرض صور جميع المرضى</option>
+                    </select>
+                </div>
+
+                <div id="photos-list" class="space-y-4"></div>
+            </section>
+
+        </main>
+
+        <!-- شريط التنقل السفلي -->
+        <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+            <div class="max-w-lg mx-auto grid grid-cols-3 h-16">
+                <button onclick="switchDashboardTab('queue')" id="nav-queue" class="flex flex-col items-center justify-center gap-1 text-brand-700 font-extrabold transition">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span class="text-xs">طابور الانتظار</span>
+                </button>
+                <button onclick="switchDashboardTab('patients')" id="nav-patients" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 font-semibold transition">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span class="text-xs">الجلسات والأقساط</span>
+                </button>
+                <button onclick="switchDashboardTab('photos')" id="nav-photos" class="flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 font-semibold transition">
+                    <i data-lucide="images" class="w-5 h-5"></i>
+                    <span class="text-xs">قبل وبعد</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ============================================================
+         النوافذ المنبثقة (Modals)
+         ============================================================ -->
+
+    <!-- 1. نافذة إضافة باقة مريض جديدة -->
+    <div id="modal-new-patient" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-slate-800 text-base">إضافة مريض وباقة جلسات</h3>
+                <button onclick="closeModal('modal-new-patient')" class="p-1.5 text-slate-400 hover:bg-slate-100 rounded-xl"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="createPatientRecord(event)" class="space-y-3">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم المريض</label>
+                        <input type="text" id="np-name" required placeholder="مثال: سارة محمود" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">رقم الواتساب</label>
+                        <input type="tel" id="np-phone" required placeholder="010xxxxxxxx" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left" dir="ltr">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">وصف الباقة / العلاج</label>
+                    <input type="text" id="np-notes" required placeholder="مثال: باقة ليزر 6 جلسات / تقويم أسنان" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">إجمالي الجلسات</label>
+                        <input type="number" id="np-total-sessions" required min="1" value="6" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الجلسات المنفذة</label>
+                        <input type="number" id="np-completed-sessions" required min="0" value="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">إجمالي المبلغ (ج.م)</label>
+                        <input type="number" id="np-total-amount" required min="0" value="4000" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">المبلغ المدفوع (ج.م)</label>
+                        <input type="number" id="np-paid-amount" required min="0" value="1000" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold">
+                    </div>
+                </div>
+                <button type="submit" id="btn-save-patient" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-extrabold py-3 rounded-xl text-sm shadow-sm transition active:scale-95">
+                    حفظ الباقة
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. نافذة تسجيل دفعة مالية -->
+    <div id="modal-payment" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-slate-800 text-base">تسجيل دفعة / قسط</h3>
+                <button onclick="closeModal('modal-payment')" class="p-1.5 text-slate-400 hover:bg-slate-100 rounded-xl"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-2xl text-xs space-y-1">
+                <div>المريض: <strong id="pay-patient-name"></strong></div>
+                <div>المتبقي حالياً: <strong class="text-rose-600" id="pay-remaining-text"></strong></div>
+            </div>
+            <form onsubmit="submitPayment(event)" class="space-y-3">
+                <input type="hidden" id="pay-patient-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">المبلغ المدفوع الآن (ج.م)</label>
+                    <input type="number" id="pay-amount" required min="1" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base font-extrabold">
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl text-sm transition active:scale-95">
+                    تأكيد السداد
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. نافذة تذكير واتساب + QR دفع -->
+    <div id="modal-whatsapp" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="font-extrabold text-slate-800 text-base">تذكير واتساب + QR دفع</h3>
+                    <p id="wa-subtitle" class="text-xs text-slate-500"></p>
+                </div>
+                <button onclick="closeModal('modal-whatsapp')" class="p-1.5 text-slate-400 hover:bg-slate-100 rounded-xl"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="bg-purple-50 border border-purple-200 rounded-2xl p-3.5 flex items-center gap-3.5">
+                <div id="qrcode-box" class="bg-white p-2 rounded-xl shadow-sm shrink-0"></div>
+                <div class="space-y-1 min-w-0">
+                    <span class="inline-block bg-purple-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">InstaPay / الدفع السريع</span>
+                    <p id="wa-qr-target" class="text-xs text-slate-600 font-mono truncate" dir="ltr"></p>
+                    <p id="wa-qr-amount" class="text-xs font-extrabold text-purple-800"></p>
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-bold text-slate-600">رسالة التذكير (قابلة للتعديل):</label>
+                <textarea id="wa-text" rows="5" class="w-full p-3 bg-emerald-50/50 border border-emerald-200 rounded-2xl text-xs leading-relaxed text-slate-800 focus:outline-none"></textarea>
+            </div>
+
+            <div class="flex gap-2">
+                <button type="button" onclick="copyTextFromEl('wa-text')" class="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs flex items-center gap-1.5">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>نسخ</span>
+                </button>
+                <a id="wa-send-btn" href="#" target="_blank" class="flex-1 bg-whatsapp-500 hover:bg-whatsapp-600 text-white font-extrabold py-3 px-4 rounded-xl text-sm shadow-md flex items-center justify-center gap-2 transition active:scale-95">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>فتح واتساب وإرسال</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. نافذة رفع صور قبل وبعد -->
+    <div id="modal-new-photo" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-slate-800 text-base">توثيق صور "قبل وبعد"</h3>
+                <button onclick="closeModal('modal-new-photo')" class="p-1.5 text-slate-400 hover:bg-slate-100 rounded-xl"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="uploadBeforeAfterPhoto(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اختر المريض</label>
+                    <select id="photo-patient-select" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">وصف الجلسة / الملاحظة</label>
+                    <input type="text" id="photo-caption" required placeholder="مثال: تبييض أسنان بالليزر - جلسة 1" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">صورة "قبل"</label>
+                        <label id="box-before" class="flex flex-col items-center justify-center h-28 border-2 border-dashed border-slate-300 rounded-2xl cursor-pointer hover:bg-slate-50 bg-cover bg-center">
+                            <i data-lucide="camera" class="w-6 h-6 text-slate-400 mb-1"></i>
+                            <span class="text-[11px] text-slate-600 font-bold">اختر صورة</span>
+                            <input type="file" accept="image/*" required onchange="prepareImageFile(this, 'before')" class="hidden">
+                        </label>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">صورة "بعد"</label>
+                        <label id="box-after" class="flex flex-col items-center justify-center h-28 border-2 border-dashed border-brand-300 rounded-2xl cursor-pointer hover:bg-brand-50/40 bg-cover bg-center">
+                            <i data-lucide="sparkles" class="w-6 h-6 text-brand-600 mb-1"></i>
+                            <span class="text-[11px] text-brand-700 font-bold">اختر صورة</span>
+                            <input type="file" accept="image/*" required onchange="prepareImageFile(this, 'after')" class="hidden">
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" id="btn-save-photo" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-extrabold py-3 rounded-xl text-sm shadow-sm transition active:scale-95">
+                    حفظ ومقارنة الصور
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. نافذة إعدادات العيادة -->
+    <div id="modal-settings" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-slate-800 text-base">إعدادات العيادة وروابط المرضى</h3>
+                <button onclick="closeModal('modal-settings')" class="p-1.5 text-slate-400 hover:bg-slate-100 rounded-xl"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveClinicSettings(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم العيادة</label>
+                    <input type="text" id="set-name" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">رقم تليفون / واتساب العيادة</label>
+                    <input type="tel" id="set-whatsapp" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left" dir="ltr">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">رابط الدفع (InstaPay Link)</label>
+                    <input type="text" id="set-instapay" placeholder="https://ipn.eg/S/..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left" dir="ltr">
+                </div>
+                <div class="bg-brand-50/70 p-3 rounded-xl text-xs space-y-1.5 border border-brand-200">
+                    <span class="text-brand-800 font-extrabold block">رابط الحجز الذاتي المباشر للمرضى:</span>
+                    <div id="set-book-url" class="font-mono text-[11px] text-slate-800 break-all bg-white p-2 rounded-lg border border-slate-200" dir="ltr"></div>
+                </div>
+                <button type="submit" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-extrabold py-3 rounded-xl text-sm transition active:scale-95">
+                    حفظ التعديلات
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- إشعار Toast عائم -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xl flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none translate-y-[-10px]">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg"></span>
+    </div>
+
+    <script>
+        // ============================================================
+        // إعدادات الاتصال بـ Supabase
+        // ============================================================
+        const SUPABASE_URL = 'https://uzrxmggcoscnxgfblmce.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_pm46j-WPoY2JhCPtVtRRjg_cX--x2VP';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // متغيرات الحالة
+        let currentUser = null;
+        let currentClinic = null;
+        let availablePublicClinics = [];
+        let selectedBookingClinic = null;
+        let queueItems = [];
+        let patientsList = [];
+        let photosList = [];
+        let preparedImages = { before: null, after: null };
+        let publicRefreshTimer = null;
+
+        function getTodayStr() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function normalizePhone(phone) {
+            if (!phone) return '';
+            let digits = phone.replace(/\D/g, '');
+            if (digits.startsWith('201') && digits.length === 12) digits = digits.substring(1);
+            return digits;
+        }
+
+        function formatWaPhone(phone) {
+            if (!phone) return '';
+            let clean = phone.replace(/\D/g, '');
+            if (clean.startsWith('01')) clean = '2' + clean;
+            return clean;
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            el.classList.remove('opacity-0', 'translate-y-[-10px]');
+            el.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                el.classList.remove('opacity-100', 'translate-y-0');
+                el.classList.add('opacity-0', 'translate-y-[-10px]');
+            }, 3200);
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById(id).classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('flex');
+        }
+
+        function copyTextFromEl(elId) {
+            const el = document.getElementById(elId);
+            el.select();
+            document.execCommand('copy');
+            showToast('تم نسخ النص بنجاح');
+        }
+
+        function copyRawText(text, toastMessage = 'تم النسخ بنجاح') {
+            const tmp = document.createElement('textarea');
+            tmp.value = text;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+            showToast(toastMessage);
+        }
+
+        // ============================================================
+        // 1. نقطة البداية وتوجيه الشاشات حسب الرابط والجلسة
+        // ============================================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            lucide.createIcons();
+            const urlParams = new URLSearchParams(window.location.search);
+            const publicSlug = urlParams.get('clinic');
+            const ticketParam = urlParams.get('ticket');
+            const bookSlug = urlParams.get('book');
+
+            // 1) رابط متابعة طابور مباشر (?clinic=slug&ticket=number)
+            if (publicSlug) {
+                await initPublicPatientView(publicSlug, ticketParam);
+                return;
+            }
+
+            // 2) رابط حجز مباشر لعيادة محددة (?book=slug)
+            if (bookSlug) {
+                showScreen('landing-screen');
+                switchLandingRole('patient');
+                await loadAvailableClinicsList();
+                await selectClinicByQuery(bookSlug);
+                return;
+            }
+
+            // 3) التحقق من وجود جلسة طبيب مسجلة
+            try {
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (session && session.user) {
+                    currentUser = session.user;
+                    await loadOrCreateClinicForUser();
+                    return;
+                }
+            } catch (err) {
+                console.error(err);
+            }
+
+            // 4) الشاشة الافتراضية المزدوجة
+            showScreen('landing-screen');
+            switchLandingRole('patient');
+            checkSavedPatientTicket();
+            await loadAvailableClinicsList();
+        });
+
+        function showScreen(screenId) {
+            document.getElementById('global-loader').classList.add('hidden');
+            document.getElementById('landing-screen').classList.add('hidden');
+            document.getElementById('public-patient-screen').classList.add('hidden');
+            document.getElementById('dashboard-screen').classList.add('hidden');
+            document.getElementById(screenId).classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function goToLandingPatient() {
+            if (publicRefreshTimer) clearInterval(publicRefreshTimer);
+            window.history.replaceState({}, '', window.location.pathname);
+            showScreen('landing-screen');
+            switchLandingRole('patient');
+            checkSavedPatientTicket();
+            loadAvailableClinicsList();
+        }
+
+        function switchLandingRole(role) {
+            const btnP = document.getElementById('role-btn-patient');
+            const btnC = document.getElementById('role-btn-clinic');
+            const panelP = document.getElementById('role-panel-patient');
+            const panelC = document.getElementById('role-panel-clinic');
+
+            if (role === 'patient') {
+                btnP.className = 'py-3 rounded-xl text-xs font-extrabold bg-brand-700 text-white shadow-sm flex items-center justify-center gap-1.5 transition';
+                btnC.className = 'py-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 transition';
+                panelP.classList.remove('hidden');
+                panelC.classList.add('hidden');
+            } else {
+                btnC.className = 'py-3 rounded-xl text-xs font-extrabold bg-brand-700 text-white shadow-sm flex items-center justify-center gap-1.5 transition';
+                btnP.className = 'py-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 transition';
+                panelC.classList.remove('hidden');
+                panelP.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // ============================================================
+        // 2. بوابة المريض: البحث عن العيادة، الحجز الفوري، والاستعلام
+        // ============================================================
+        function checkSavedPatientTicket() {
+            try {
+                const raw = localStorage.getItem('eyadati_active_ticket');
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (saved && saved.date === getTodayStr() && saved.slug && saved.ticket) {
+                    document.getElementById('saved-ticket-banner').classList.remove('hidden');
+                    document.getElementById('saved-ticket-title').textContent = `تذكرتك #${saved.ticket} في ${saved.clinicName}`;
+                    document.getElementById('saved-ticket-sub').textContent = `باسم: ${saved.patientName} • اضغط لمتابعة دورك الآن`;
+                }
+            } catch (e) {}
+        }
+
+        function resumeSavedTicket() {
+            const saved = JSON.parse(localStorage.getItem('eyadati_active_ticket') || '{}');
+            if (saved.slug && saved.ticket) {
+                initPublicPatientView(saved.slug, saved.ticket);
+            }
+        }
+
+        async function loadAvailableClinicsList() {
+            const select = document.getElementById('quick-clinics-select');
+            try {
+                const { data, error } = await supabaseClient
+                    .from('clinics')
+                    .select('id, clinic_name, specialty, whatsapp_phone, public_slug')
+                    .order('created_at', { ascending: false })
+                    .limit(40);
+
+                if (error) throw error;
+                availablePublicClinics = data || [];
+
+                if (availablePublicClinics.length === 0) {
+                    select.innerHTML = `<option value="">لا توجد عيادات مسجلة بعد — سجّل عيادتك من تبويب العيادات</option>`;
+                    return;
+                }
+
+                select.innerHTML = `<option value="">-- اختر العيادة من القائمة (${availablePublicClinics.length}) --</option>` +
+                    availablePublicClinics.map(c =>
+                        `<option value="${c.public_slug}">${c.clinic_name} (${c.specialty || 'عيادة'}) ${c.whatsapp_phone ? '- ' + c.whatsapp_phone : ''}</option>`
+                    ).join('');
+            } catch (err) {
+                console.error(err);
+                select.innerHTML = `<option value="">ابحث برقم هاتف العيادة أو الكود أعلاه</option>`;
+            }
+        }
+
+        async function selectClinicFromDropdown(slug) {
+            if (!slug) {
+                document.getElementById('selected-clinic-booking-card').classList.add('hidden');
+                return;
+            }
+            await selectClinicByQuery(slug);
+        }
+
+        async function searchClinicForPatient(e) {
+            e.preventDefault();
+            const q = document.getElementById('patient-clinic-query').value.trim();
+            if (!q) return;
+            await selectClinicByQuery(q);
+        }
+
+        async function selectClinicByQuery(rawQuery) {
+            const alertEl = document.getElementById('patient-search-alert');
+            const cardEl = document.getElementById('selected-clinic-booking-card');
+            alertEl.classList.add('hidden');
+
+            const queryClean = rawQuery.trim().toLowerCase();
+            const queryDigits = normalizePhone(rawQuery);
+
+            try {
+                let found = availablePublicClinics.find(c =>
+                    c.public_slug.toLowerCase() === queryClean ||
+                    (queryDigits.length >= 6 && normalizePhone(c.whatsapp_phone).includes(queryDigits)) ||
+                    c.clinic_name.toLowerCase().includes(queryClean)
+                );
+
+                if (!found) {
+                    const { data } = await supabaseClient
+                        .from('clinics')
+                        .select('id, clinic_name, specialty, whatsapp_phone, public_slug')
+                        .or(`public_slug.eq.${queryClean},whatsapp_phone.ilike.%${rawQuery.trim()}%`)
+                        .limit(1);
+                    if (data && data.length > 0) found = data[0];
+                }
+
+                if (!found) {
+                    cardEl.classList.add('hidden');
+                    alertEl.textContent = 'لم يتم العثور على عيادة بهذا الرقم أو الكود. تأكد من رقم تليفون العيادة أو اختر من القائمة.';
+                    alertEl.classList.remove('hidden');
+                    return;
+                }
+
+                const { data: todayQ } = await supabaseClient
+                    .from('queue_items')
+                    .select('ticket_number, status')
+                    .eq('clinic_id', found.id)
+                    .eq('queue_date', getTodayStr());
+
+                const items = todayQ || [];
+                const waitingCount = items.filter(i => i.status === 'waiting').length;
+                const maxTicket = items.reduce((m, i) => Math.max(m, i.ticket_number), 0);
+
+                selectedBookingClinic = { ...found, nextTicket: maxTicket + 1 };
+
+                document.getElementById('book-clinic-specialty').textContent = `تخصص: ${found.specialty || 'عيادة تخصصية'}`;
+                document.getElementById('book-clinic-name').textContent = found.clinic_name;
+                document.getElementById('book-clinic-waiting').textContent = waitingCount;
+                document.getElementById('book-next-ticket').textContent = `#${maxTicket + 1}`;
+                document.getElementById('quick-clinics-select').value = found.public_slug;
+
+                cardEl.classList.remove('hidden');
+                lucide.createIcons();
+            } catch (err) {
+                alertEl.textContent = 'حدث خطأ أثناء البحث: ' + err.message;
+                alertEl.classList.remove('hidden');
+            }
+        }
+
+        async function submitPatientSelfBooking(e) {
+            e.preventDefault();
+            if (!selectedBookingClinic) return;
+
+            const btn = document.getElementById('btn-confirm-self-book');
+            btn.disabled = true;
+            btn.textContent = 'جاري تأكيد حجز دورك...';
+
+            const patientName = document.getElementById('self-book-name').value.trim();
+            const patientPhone = document.getElementById('self-book-phone').value.trim();
+
+            try {
+                const { data: latestQ } = await supabaseClient
+                    .from('queue_items')
+                    .select('ticket_number')
+                    .eq('clinic_id', selectedBookingClinic.id)
+                    .eq('queue_date', getTodayStr())
+                    .order('ticket_number', { ascending: false })
+                    .limit(1);
+
+                const nextTicket = (latestQ && latestQ.length > 0) ? latestQ[0].ticket_number + 1 : 1;
+
+                const { data: inserted, error } = await supabaseClient
+                    .from('queue_items')
+                    .insert([{
+                        clinic_id: selectedBookingClinic.id,
+                        patient_name: `${patientName} (حجز أونلاين)`,
+                        patient_phone: patientPhone,
+                        ticket_number: nextTicket,
+                        status: 'waiting',
+                        queue_date: getTodayStr()
+                    }])
+                    .select()
+                    .single();
+
+                if (error) {
+                    throw new Error('تعذر إتمام الحجز: ' + error.message);
+                }
+
+                localStorage.setItem('eyadati_active_ticket', JSON.stringify({
+                    slug: selectedBookingClinic.public_slug,
+                    clinicName: selectedBookingClinic.clinic_name,
+                    ticket: inserted.ticket_number,
+                    patientName: patientName,
+                    date: getTodayStr()
+                }));
+
+                const newUrl = `${window.location.pathname}?clinic=${selectedBookingClinic.public_slug}&ticket=${inserted.ticket_number}`;
+                window.history.replaceState({}, '', newUrl);
+                showToast(`تم حجز دورك بنجاح! رقم تذكرتك #${inserted.ticket_number}`);
+                await initPublicPatientView(selectedBookingClinic.public_slug, inserted.ticket_number);
+            } catch (err) {
+                const alertEl = document.getElementById('patient-search-alert');
+                alertEl.textContent = err.message;
+                alertEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>احجز دورك الآن</span><i data-lucide="check-circle" class="w-4 h-4"></i>`;
+                lucide.createIcons();
+            }
+        }
+
+        async function lookupExistingTicket(e) {
+            e.preventDefault();
+            if (!selectedBookingClinic) return;
+            const query = document.getElementById('lookup-ticket-input').value.trim();
+            const alertEl = document.getElementById('patient-search-alert');
+            alertEl.classList.add('hidden');
+
+            try {
+                const { data } = await supabaseClient
+                    .from('queue_items')
+                    .select('ticket_number, patient_phone')
+                    .eq('clinic_id', selectedBookingClinic.id)
+                    .eq('queue_date', getTodayStr());
+
+                const items = data || [];
+                const numQuery = Number(query.replace('#', ''));
+                const phoneQuery = normalizePhone(query);
+
+                const match = items.find(i =>
+                    (!isNaN(numQuery) && numQuery > 0 && i.ticket_number === numQuery) ||
+                    (phoneQuery.length >= 6 && normalizePhone(i.patient_phone).includes(phoneQuery))
+                );
+
+                if (!match) {
+                    alertEl.textContent = 'لم يتم العثور على حجز مسجل اليوم بهذا الرقم في هذه العيادة.';
+                    alertEl.classList.remove('hidden');
+                    return;
+                }
+
+                const newUrl = `${window.location.pathname}?clinic=${selectedBookingClinic.public_slug}&ticket=${match.ticket_number}`;
+                window.history.replaceState({}, '', newUrl);
+                await initPublicPatientView(selectedBookingClinic.public_slug, match.ticket_number);
+            } catch (err) {
+                alertEl.textContent = 'حدث خطأ أثناء البحث: ' + err.message;
+                alertEl.classList.remove('hidden');
+            }
+        }
+
+        // ============================================================
+        // 3. شاشة المريض الحية لمتابعة الطابور (Public Live Tracker)
+        // ============================================================
+        async function initPublicPatientView(slug, ticketParam) {
+            showScreen('public-patient-screen');
+            await fetchAndRenderPublicQueue(slug, ticketParam);
+
+            if (publicRefreshTimer) clearInterval(publicRefreshTimer);
+            publicRefreshTimer = setInterval(() => {
+                fetchAndRenderPublicQueue(slug, ticketParam);
+            }, 15000);
+        }
+
+        async function fetchAndRenderPublicQueue(slug, ticketParam) {
+            const bodyEl = document.getElementById('pub-queue-body');
+            try {
+                const { data: clinic, error: cErr } = await supabaseClient
+                    .from('clinics')
+                    .select('*')
+                    .eq('public_slug', slug)
+                    .single();
+
+                if (cErr || !clinic) {
+                    document.getElementById('pub-clinic-name').textContent = 'العيادة غير موجودة';
+                    bodyEl.innerHTML = `<p class="text-sm text-rose-600 font-bold py-6">تأكد من صحة رابط العيادة المرسل إليك.</p>`;
+                    return;
+                }
+
+                document.getElementById('pub-clinic-name').textContent = clinic.clinic_name;
+                document.getElementById('pub-clinic-specialty').textContent = `تخصص: ${clinic.specialty || 'رعاية طبية'}`;
+
+                const { data: qData } = await supabaseClient
+                    .from('queue_items')
+                    .select('*')
+                    .eq('clinic_id', clinic.id)
+                    .eq('queue_date', getTodayStr())
+                    .order('ticket_number', { ascending: true });
+
+                const items = qData || [];
+                const inProgress = items.find(i => i.status === 'in_progress');
+                const waiting = items.filter(i => i.status === 'waiting');
+
+                let patientSection = '';
+                if (ticketParam) {
+                    const myTicketNum = Number(ticketParam);
+                    const myRecord = items.find(i => i.ticket_number === myTicketNum);
+                    if (myRecord) {
+                        const cleanName = myRecord.patient_name.replace(' (حجز أونلاين)', '');
+                        if (myRecord.status === 'in_progress') {
+                            patientSection = `
+                                <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 space-y-1">
+                                    <span class="inline-block bg-emerald-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">دورك الآن</span>
+                                    <div class="text-emerald-800 font-black text-lg">تفضل بالدخول يا أ/ ${cleanName}</div>
+                                    <p class="text-xs text-emerald-700 font-bold">تذكرتك #${myTicketNum} بالداخل حالياً</p>
+                                </div>`;
+                        } else if (myRecord.status === 'done') {
+                            patientSection = `
+                                <div class="bg-slate-100 rounded-2xl p-4 space-y-1">
+                                    <span class="inline-block bg-slate-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">تم الكشف</span>
+                                    <div class="text-slate-800 font-extrabold text-sm">تمت زيارتك بنجاح ✓ نتمنى لك دوام الصحة</div>
+                                </div>`;
+                        } else {
+                            const ahead = waiting.filter(w => w.ticket_number < myTicketNum).length + (inProgress ? 1 : 0);
+                            patientSection = `
+                                <div class="bg-brand-50 border border-brand-200 rounded-2xl p-4 space-y-1.5">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">في الانتظار</span>
+                                        <span class="text-xs text-brand-800 font-bold">أهلاً أ/ ${cleanName}</span>
+                                    </div>
+                                    <div class="text-3xl font-black text-brand-800">تذكرتك #${myTicketNum}</div>
+                                    <div class="text-sm font-extrabold text-slate-900">
+                                        ${ahead === 0 ? 'أنت التالي مباشرة للدخول!' : `متبقي أمامك ${ahead} ${ahead === 1 ? 'مريض' : 'مرضى'}`}
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 font-bold">الوقت التقديري للانتظار: حوالي ${ahead * 15} دقيقة</div>
+                                </div>`;
+                        }
+                    }
+                }
+
+                bodyEl.innerHTML = `
+                    ${patientSection}
+                    <div class="relative w-36 h-36 mx-auto flex items-center justify-center">
+                        <div class="absolute inset-0 rounded-full bg-brand-100 animate-pulse-ring"></div>
+                        <div class="relative w-32 h-32 rounded-full bg-white border-4 border-brand-600 shadow-md flex flex-col items-center justify-center">
+                            <span class="text-[11px] text-slate-400 font-bold">بالداخل الآن</span>
+                            <span class="text-4xl font-black text-brand-700">${inProgress ? '#' + inProgress.ticket_number : '--'}</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 flex items-center justify-between text-xs">
+                        <span class="text-slate-500 font-bold">إجمالي المنتظرين اليوم:</span>
+                        <span class="font-black text-slate-800 bg-white px-3 py-1 rounded-lg border border-slate-200">${waiting.length} مرضى</span>
+                    </div>
+
+                    <button onclick="fetchAndRenderPublicQueue('${slug}', '${ticketParam || ''}'); showToast('تم تحديث الطابور')" class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>تحديث الحالة الآن</span>
+                    </button>
+                `;
+                lucide.createIcons();
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // ============================================================
+        // 4. المصادقة وتسجيل العيادات (Multi-Tenant Auth)
+        // ============================================================
+        function switchAuthTab(tab) {
+            const alertBox = document.getElementById('auth-alert');
+            alertBox.classList.add('hidden');
+            if (tab === 'login') {
+                document.getElementById('form-login').classList.remove('hidden');
+                document.getElementById('form-register').classList.add('hidden');
+                document.getElementById('btn-auth-login').className = 'py-2.5 rounded-xl text-xs font-extrabold bg-white text-brand-700 shadow-sm transition';
+                document.getElementById('btn-auth-register').className = 'py-2.5 rounded-xl text-xs font-extrabold text-slate-500 hover:text-slate-700 transition';
+            } else {
+                document.getElementById('form-login').classList.add('hidden');
+                document.getElementById('form-register').classList.remove('hidden');
+                document.getElementById('btn-auth-register').className = 'py-2.5 rounded-xl text-xs font-extrabold bg-white text-brand-700 shadow-sm transition';
+                document.getElementById('btn-auth-login').className = 'py-2.5 rounded-xl text-xs font-extrabold text-slate-500 hover:text-slate-700 transition';
+                if (!document.getElementById('reg-slug').value) {
+                    document.getElementById('reg-slug').value = 'clinic-' + Math.floor(100 + Math.random() * 900);
+                }
+            }
+        }
+
+        function autoGenerateSlug(val) {
+            const slugInput = document.getElementById('reg-slug');
+            const clean = val.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            if (clean.length >= 3) {
+                slugInput.value = clean + '-' + Math.floor(10 + Math.random() * 89);
+            }
+        }
+
+        function showAuthAlert(msg, isError = true) {
+            const box = document.getElementById('auth-alert');
+            box.textContent = msg;
+            box.className = `p-3.5 rounded-2xl text-xs font-bold leading-relaxed ${isError ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`;
+            box.classList.remove('hidden');
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const btn = document.getElementById('reg-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'جاري إنشاء الحساب والعيادة...';
+
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const clinicMeta = {
+                clinic_name: document.getElementById('reg-clinic-name').value.trim(),
+                specialty: document.getElementById('reg-specialty').value,
+                whatsapp_phone: document.getElementById('reg-whatsapp').value.trim(),
+                instapay_link: document.getElementById('reg-instapay').value.trim(),
+                public_slug: document.getElementById('reg-slug').value.trim().toLowerCase()
+            };
+
+            try {
+                const { data, error } = await supabaseClient.auth.signUp({ email, password });
+                if (error) throw error;
+
+                localStorage.setItem('pending_clinic_setup', JSON.stringify(clinicMeta));
+
+                if (data.session && data.user) {
+                    currentUser = data.user;
+                    await createClinicRow(currentUser.id, clinicMeta);
+                    localStorage.removeItem('pending_clinic_setup');
+                    await loadOrCreateClinicForUser();
+                } else {
+                    showAuthAlert('تم إنشاء الحساب بنجاح! يرجى تأكيد بريدك الإلكتروني أو تسجيل الدخول الآن.', false);
+                    switchAuthTab('login');
+                }
+            } catch (err) {
+                showAuthAlert('خطأ أثناء التسجيل: ' + (err.message || 'تأكد من البيانات أو أن كود العيادة غير مستخدم'));
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>إنشاء حساب العيادة (14 يوم مجاناً)</span><i data-lucide="sparkles" class="w-4 h-4"></i>`;
+                lucide.createIcons();
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('login-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'جاري تسجيل الدخول...';
+
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                currentUser = data.user;
+                await loadOrCreateClinicForUser();
+            } catch (err) {
+                showAuthAlert('تعذر تسجيل الدخول: ' + (err.message === 'Invalid login credentials' ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة' : err.message));
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>دخول لوحة العيادة</span><i data-lucide="arrow-left" class="w-4 h-4"></i>`;
+                lucide.createIcons();
+            }
+        }
+
+        async function createClinicRow(userId, meta) {
+            const { data, error } = await supabaseClient.from('clinics').insert([{
+                owner_id: userId,
+                clinic_name: meta.clinic_name || 'عيادتي الطبية',
+                specialty: meta.specialty || 'أسنان',
+                whatsapp_phone: meta.whatsapp_phone || '',
+                instapay_link: meta.instapay_link || '',
+                public_slug: meta.public_slug || ('clinic-' + Math.floor(1000 + Math.random() * 9000))
+            }]).select().single();
+            if (error) throw error;
+            return data;
+        }
+
+        async function loadOrCreateClinicForUser() {
+            try {
+                let { data: clinics, error } = await supabaseClient
+                    .from('clinics')
+                    .select('*')
+                    .eq('owner_id', currentUser.id)
+                    .limit(1);
+
+                if (error) throw error;
+
+                if (clinics && clinics.length > 0) {
+                    currentClinic = clinics[0];
+                } else {
+                    const pending = JSON.parse(localStorage.getItem('pending_clinic_setup') || '{}');
+                    currentClinic = await createClinicRow(currentUser.id, pending);
+                    localStorage.removeItem('pending_clinic_setup');
+                }
+
+                setupDashboardHeader();
+                showScreen('dashboard-screen');
+                await loadAllClinicData();
+            } catch (err) {
+                console.error(err);
+                showAuthAlert('حدث خطأ في تحميل بيانات العيادة: ' + err.message);
+                showScreen('landing-screen');
+                switchLandingRole('clinic');
+            }
+        }
+
+        async function handleLogout() {
+            await supabaseClient.auth.signOut();
+            currentUser = null;
+            currentClinic = null;
+            showScreen('landing-screen');
+            switchLandingRole('patient');
+            loadAvailableClinicsList();
+            showToast('تم تسجيل الخروج بنجاح');
+        }
+
+        // ============================================================
+        // 5. إعداد الترويسة والتنقل بين الشاشات الثلاث
+        // ============================================================
+        function setupDashboardHeader() {
+            document.getElementById('header-clinic-name').textContent = currentClinic.clinic_name;
+            document.getElementById('header-specialty').textContent = currentClinic.specialty || 'عيادة تخصصية';
+            document.getElementById('header-slug-badge').textContent = `كود: ${currentClinic.public_slug}`;
+        }
+
+        function getPublicQueueUrl(ticketNumber = null) {
+            const base = `${window.location.origin}${window.location.pathname}?clinic=${currentClinic.public_slug}`;
+            return ticketNumber ? `${base}&ticket=${ticketNumber}` : base;
+        }
+
+        function getSelfBookingUrl() {
+            return `${window.location.origin}${window.location.pathname}?book=${currentClinic.public_slug}`;
+        }
+
+        function copySelfBookingLink() {
+            copyRawText(getSelfBookingUrl(), 'تم نسخ رابط الحجز للمرضى بنجاح');
+        }
+
+        function switchDashboardTab(tab) {
+            ['queue', 'patients', 'photos'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const nav = document.getElementById(`nav-${t}`);
+                nav.classList.remove('text-brand-700', 'font-extrabold');
+                nav.classList.add('text-slate-400', 'font-semibold');
+            });
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            const active = document.getElementById(`nav-${tab}`);
+            active.classList.remove('text-slate-400', 'font-semibold');
+            active.classList.add('text-brand-700', 'font-extrabold');
+            lucide.createIcons();
+        }
+
+        async function loadAllClinicData(notify = false) {
+            try {
+                const [qRes, pRes, phRes] = await Promise.all([
+                    supabaseClient.from('queue_items').select('*').eq('clinic_id', currentClinic.id).eq('queue_date', getTodayStr()).order('ticket_number', { ascending: true }),
+                    supabaseClient.from('patients').select('*').eq('clinic_id', currentClinic.id).order('created_at', { ascending: false }),
+                    supabaseClient.from('patient_photos').select('*').eq('clinic_id', currentClinic.id).order('created_at', { ascending: false })
+                ]);
+
+                queueItems = qRes.data || [];
+                patientsList = pRes.data || [];
+                photosList = phRes.data || [];
+
+                renderQueue();
+                renderPatients();
+                updatePhotosPatientFilter();
+                renderPhotos();
+                if (notify) showToast('تم تحديث البيانات بنجاح');
+            } catch (err) {
+                console.error(err);
+                showToast('حدث خطأ أثناء تحميل البيانات');
+            }
+        }
+
+        // ============================================================
+        // 6. الشاشة 1: طابور الانتظار المباشر
+        // ============================================================
+        function renderQueue() {
+            const listEl = document.getElementById('queue-list');
+            const inProgress = queueItems.find(i => i.status === 'in_progress');
+            const waiting = queueItems.filter(i => i.status === 'waiting');
+            const done = queueItems.filter(i => i.status === 'done');
+
+            document.getElementById('stat-waiting-count').textContent = waiting.length;
+            document.getElementById('stat-current-num').textContent = inProgress ? `#${inProgress.ticket_number}` : '--';
+            document.getElementById('stat-current-name').textContent = inProgress ? inProgress.patient_name.replace(' (حجز أونلاين)', '') : 'غرفة الكشف متاحة';
+            document.getElementById('stat-done-count').textContent = done.length;
+
+            const maxTicket = queueItems.reduce((m, i) => Math.max(m, i.ticket_number), 0);
+            document.getElementById('next-ticket-badge').textContent = `الدور التالي: #${maxTicket + 1}`;
+
+            if (queueItems.length === 0) {
+                listEl.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-slate-400 text-xs font-bold border border-slate-200/80">لا يوجد مرضى في طابور اليوم بعد</div>`;
+                return;
+            }
+
+            listEl.innerHTML = queueItems.map(item => {
+                let badge = '', cardStyle = 'bg-white border-slate-200/80', ticketStyle = 'bg-slate-100 text-slate-700';
+                if (item.status === 'in_progress') {
+                    badge = `<span class="bg-emerald-100 text-emerald-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">بالداخل الآن</span>`;
+                    cardStyle = 'bg-emerald-50/40 border-emerald-400';
+                    ticketStyle = 'bg-emerald-600 text-white';
+                } else if (item.status === 'waiting') {
+                    badge = `<span class="bg-amber-100 text-amber-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">بالانتظار</span>`;
+                    ticketStyle = 'bg-brand-100 text-brand-800';
+                } else {
+                    badge = `<span class="bg-slate-100 text-slate-500 text-[10px] font-bold px-2 py-0.5 rounded-full">تم الكشف</span>`;
+                    cardStyle = 'bg-slate-50 border-slate-200/60 opacity-75';
+                }
+
+                const isSelfBooked = item.patient_name.includes('(حجز أونلاين)');
+                const cleanName = item.patient_name.replace(' (حجز أونلاين)', '');
+                const onlineBadge = isSelfBooked ? `<span class="bg-purple-100 text-purple-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">حجز أونلاين</span>` : '';
+
+                const patientLink = getPublicQueueUrl(item.ticket_number);
+                const waText = encodeURIComponent(`أهلاً بك أ/ ${cleanName} في ${currentClinic.clinic_name} 🏥\nرقم دورك اليوم هو: *#${item.ticket_number}*\nتابع دورك لحظة بلحظة من هاتفك عبر الرابط:\n${patientLink}`);
+                const waHref = item.patient_phone ? `https://wa.me/${formatWaPhone(item.patient_phone)}?text=${waText}` : `https://wa.me/?text=${waText}`;
+
+                return `
+                <div class="p-3.5 rounded-2xl border ${cardStyle} shadow-sm space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl ${ticketStyle} flex flex-col items-center justify-center font-black shrink-0">
+                                <span class="text-[9px] opacity-80 leading-none">دور</span>
+                                <span class="text-base leading-tight">#${item.ticket_number}</span>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <h4 class="font-extrabold text-slate-800 text-sm">${cleanName}</h4>
+                                    ${badge}
+                                    ${onlineBadge}
+                                </div>
+                                <p class="text-[11px] text-slate-400 font-mono mt-0.5" dir="ltr">${item.patient_phone || 'بدون رقم هاتف'}</p>
+                            </div>
+                        </div>
+                        <button onclick="deleteQueueItem('${item.id}')" title="حذف" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5 flex-wrap">
+                        <div class="flex items-center gap-1.5">
+                            ${item.status === 'waiting' ? `
+                                <button onclick="updateQueueStatus('${item.id}', 'in_progress')" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl transition active:scale-95">
+                                    إدخال للطبيب
+                                </button>` : ''}
+                            ${item.status === 'in_progress' ? `
+                                <button onclick="updateQueueStatus('${item.id}', 'done')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl transition active:scale-95">
+                                    إنهاء الجلسة
+                                </button>` : ''}
+                            ${item.status === 'done' ? `
+                                <button onclick="updateQueueStatus('${item.id}', 'waiting')" class="bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1.5 rounded-xl">
+                                    إعادة للطابور
+                                </button>` : ''}
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <a href="${waHref}" target="_blank" class="bg-whatsapp-500 hover:bg-whatsapp-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl flex items-center gap-1 shadow-sm transition active:scale-95">
+                                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                <span>إرسال رابط الدور واتساب</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        async function addQueueItem(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-add-queue');
+            btn.disabled = true;
+            const name = document.getElementById('q-name').value.trim();
+            const phone = document.getElementById('q-phone').value.trim();
+            const maxTicket = queueItems.reduce((m, i) => Math.max(m, i.ticket_number), 0);
+            const nextTicket = maxTicket + 1;
+
+            try {
+                const { data, error } = await supabaseClient.from('queue_items').insert([{
+                    clinic_id: currentClinic.id,
+                    patient_name: name,
+                    patient_phone: phone,
+                    ticket_number: nextTicket,
+                    status: 'waiting',
+                    queue_date: getTodayStr()
+                }]).select().single();
+
+                if (error) throw error;
+                queueItems.push(data);
+                renderQueue();
+                e.target.reset();
+                showToast(`تم حجز الدور #${nextTicket} للمريض ${name}`);
+            } catch (err) {
+                showToast('خطأ في إضافة المريض: ' + err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function updateQueueStatus(id, newStatus) {
+            try {
+                if (newStatus === 'in_progress') {
+                    const prev = queueItems.find(i => i.status === 'in_progress');
+                    if (prev) {
+                        await supabaseClient.from('queue_items').update({ status: 'done' }).eq('id', prev.id);
+                    }
+                }
+                const { error } = await supabaseClient.from('queue_items').update({ status: newStatus }).eq('id', id);
+                if (error) throw error;
+                await loadAllClinicData();
+                showToast('تم تحديث حالة الدور');
+            } catch (err) {
+                showToast('خطأ في التحديث: ' + err.message);
+            }
+        }
+
+        async function deleteQueueItem(id) {
+            try {
+                const { error } = await supabaseClient.from('queue_items').delete().eq('id', id);
+                if (error) throw error;
+                queueItems = queueItems.filter(i => i.id !== id);
+                renderQueue();
+                showToast('تم حذف السجل من الطابور');
+            } catch (err) {
+                showToast('خطأ في الحذف: ' + err.message);
+            }
+        }
+
+        // ============================================================
+        // 7. الشاشة 2: الجلسات والأقساط
+        // ============================================================
+        function renderPatients() {
+            const q = document.getElementById('patients-search').value.trim().toLowerCase();
+            const container = document.getElementById('patients-list');
+            const filtered = patientsList.filter(p =>
+                p.full_name.toLowerCase().includes(q) || (p.phone && p.phone.includes(q))
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-slate-400 text-xs font-bold border border-slate-200/80">لا توجد باقات مرضى مسجلة حالياً</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(p => {
+                const remSessions = Math.max(0, p.total_sessions - p.completed_sessions);
+                const remAmount = Math.max(0, Number(p.total_amount) - Number(p.paid_amount));
+                const pct = p.total_sessions > 0 ? Math.min(100, Math.round((p.completed_sessions / p.total_sessions) * 100)) : 0;
+
+                return `
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h3 class="font-extrabold text-slate-800 text-sm">${p.full_name}</h3>
+                            <p class="text-[11px] text-slate-400 font-mono" dir="ltr">${p.phone}</p>
+                            ${p.notes ? `<p class="text-xs text-brand-700 font-bold mt-1">${p.notes}</p>` : ''}
+                        </div>
+                        <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold ${remAmount > 0 ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'}">
+                            ${remAmount > 0 ? `متبقي ${remAmount.toLocaleString()} ج.م` : 'خالص السداد ✓'}
+                        </span>
+                    </div>
+
+                    <div class="bg-slate-50 p-3 rounded-xl space-y-1.5">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span>الجلسات: ${p.completed_sessions} / ${p.total_sessions}</span>
+                            <span class="text-brand-700">متبقي ${remSessions}</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full bg-brand-600 rounded-full transition-all" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-slate-500 pt-0.5">
+                            <span>المدفوع: <strong>${Number(p.paid_amount).toLocaleString()} ج.م</strong></span>
+                            <span>الإجمالي: <strong>${Number(p.total_amount).toLocaleString()} ج.م</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="incrementSession('${p.id}')" ${remSessions === 0 ? 'disabled' : ''} class="py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 transition ${remSessions === 0 ? 'bg-slate-100 text-slate-400' : 'bg-brand-50 hover:bg-brand-100 text-brand-800'}">
+                            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                            <span>+1 جلسة</span>
+                        </button>
+                        <button onclick="openPaymentModal('${p.id}')" ${remAmount === 0 ? 'disabled' : ''} class="py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1 transition ${remAmount === 0 ? 'bg-slate-100 text-slate-400' : 'bg-amber-50 hover:bg-amber-100 text-amber-800'}">
+                            <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
+                            <span>تسجيل دفعة</span>
+                        </button>
+                    </div>
+
+                    <button onclick="openWhatsAppReminder('${p.id}')" class="w-full bg-whatsapp-500 hover:bg-whatsapp-600 text-white font-extrabold py-2.5 px-4 rounded-xl text-xs shadow-sm flex items-center justify-center gap-1.5 transition active:scale-95">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>تذكير واتساب + QR</span>
+                    </button>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        async function createPatientRecord(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-save-patient');
+            btn.disabled = true;
+            btn.textContent = 'جاري الحفظ...';
+
+            const payload = {
+                clinic_id: currentClinic.id,
+                full_name: document.getElementById('np-name').value.trim(),
+                phone: document.getElementById('np-phone').value.trim(),
+                notes: document.getElementById('np-notes').value.trim(),
+                total_sessions: Number(document.getElementById('np-total-sessions').value),
+                completed_sessions: Number(document.getElementById('np-completed-sessions').value),
+                total_amount: Number(document.getElementById('np-total-amount').value),
+                paid_amount: Number(document.getElementById('np-paid-amount').value)
+            };
+
+            try {
+                const { data, error } = await supabaseClient.from('patients').insert([payload]).select().single();
+                if (error) throw error;
+                patientsList.unshift(data);
+                renderPatients();
+                updatePhotosPatientFilter();
+                closeModal('modal-new-patient');
+                e.target.reset();
+                showToast('تم حفظ باقة المريض بنجاح');
+            } catch (err) {
+                showToast('خطأ في الحفظ: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'حفظ الباقة';
+            }
+        }
+
+        async function incrementSession(patientId) {
+            const p = patientsList.find(x => x.id === patientId);
+            if (!p || p.completed_sessions >= p.total_sessions) return;
+            const nextVal = p.completed_sessions + 1;
+
+            try {
+                const { error } = await supabaseClient.from('patients').update({ completed_sessions: nextVal }).eq('id', patientId);
+                if (error) throw error;
+                p.completed_sessions = nextVal;
+                renderPatients();
+                showToast(`تم تسجيل الجلسة (المتبقي: ${p.total_sessions - nextVal})`);
+            } catch (err) {
+                showToast('خطأ في التحديث: ' + err.message);
+            }
+        }
+
+        function openPaymentModal(patientId) {
+            const p = patientsList.find(x => x.id === patientId);
+            if (!p) return;
+            const rem = Math.max(0, Number(p.total_amount) - Number(p.paid_amount));
+            document.getElementById('pay-patient-id').value = p.id;
+            document.getElementById('pay-patient-name').textContent = p.full_name;
+            document.getElementById('pay-remaining-text').textContent = `${rem.toLocaleString()} ج.م`;
+            document.getElementById('pay-amount').value = rem;
+            document.getElementById('pay-amount').max = rem;
+            openModal('modal-payment');
+        }
+
+        async function submitPayment(e) {
+            e.preventDefault();
+            const id = document.getElementById('pay-patient-id').value;
+            const addAmt = Number(document.getElementById('pay-amount').value);
+            const p = patientsList.find(x => x.id === id);
+            if (!p || addAmt <= 0) return;
+
+            const newPaid = Math.min(Number(p.total_amount), Number(p.paid_amount) + addAmt);
+
+            try {
+                const { error } = await supabaseClient.from('patients').update({ paid_amount: newPaid }).eq('id', id);
+                if (error) throw error;
+                p.paid_amount = newPaid;
+                renderPatients();
+                closeModal('modal-payment');
+                showToast(`تم تسجيل دفعة ${addAmt.toLocaleString()} ج.م بنجاح`);
+            } catch (err) {
+                showToast('خطأ: ' + err.message);
+            }
+        }
+
+        function openWhatsAppReminder(patientId) {
+            const p = patientsList.find(x => x.id === patientId);
+            if (!p) return;
+
+            const remSessions = Math.max(0, p.total_sessions - p.completed_sessions);
+            const remAmount = Math.max(0, Number(p.total_amount) - Number(p.paid_amount));
+            const payTarget = currentClinic.instapay_link || currentClinic.whatsapp_phone || getSelfBookingUrl();
+
+            document.getElementById('wa-subtitle').textContent = `${p.full_name} (${p.phone})`;
+            document.getElementById('wa-qr-target').textContent = payTarget;
+            document.getElementById('wa-qr-amount').textContent = remAmount > 0 ? `المتبقي: ${remAmount.toLocaleString()} ج.م` : 'الرصيد مسدد بالكامل';
+
+            const msg = `أهلاً بك أ/ ${p.full_name} في ${currentClinic.clinic_name} ✨\n\nملخص باقتك (${p.notes || 'جلسات علاجية'}):\n✅ الجلسات المنفذة: ${p.completed_sessions} من ${p.total_sessions}\n⏳ الجلسات المتبقية: ${remSessions}\n💰 المتبقي من الأقساط: ${remAmount.toLocaleString()} جنيه مصري\n${currentClinic.instapay_link ? `\nللسداد السريع عبر InstaPay:\n${currentClinic.instapay_link}\n` : ''}\nنسعد بخدمتك دائماً 💙`;
+
+            const textEl = document.getElementById('wa-text');
+            textEl.value = msg;
+
+            const updateLink = () => {
+                document.getElementById('wa-send-btn').href = `https://wa.me/${formatWaPhone(p.phone)}?text=${encodeURIComponent(textEl.value)}`;
+            };
+            textEl.oninput = updateLink;
+            updateLink();
+
+            const qrBox = document.getElementById('qrcode-box');
+            qrBox.innerHTML = '';
+            new QRCode(qrBox, {
+                text: payTarget,
+                width: 80,
+                height: 80,
+                colorDark: '#581c87',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+
+            openModal('modal-whatsapp');
+        }
+
+        // ============================================================
+        // 8. الشاشة 3: صور قبل وبعد
+        // ============================================================
+        function updatePhotosPatientFilter() {
+            const filterSel = document.getElementById('photos-filter-patient');
+            const currentVal = filterSel.value;
+            filterSel.innerHTML = `<option value="all">عرض صور جميع المرضى (${photosList.length})</option>` +
+                patientsList.map(p => `<option value="${p.id}">${p.full_name} (${p.phone})</option>`).join('');
+            if (currentVal && patientsList.some(p => p.id === currentVal)) {
+                filterSel.value = currentVal;
+            }
+        }
+
+        function openNewPhotoModal() {
+            const select = document.getElementById('photo-patient-select');
+            if (patientsList.length === 0) {
+                showToast('أضف مريضاً في شاشة "الجلسات والأقساط" أولاً لربط الصور بملفه');
+                switchDashboardTab('patients');
+                return;
+            }
+            select.innerHTML = patientsList.map(p => `<option value="${p.id}">${p.full_name} (${p.phone})</option>`).join('');
+            preparedImages = { before: null, after: null };
+            document.getElementById('box-before').style.backgroundImage = '';
+            document.getElementById('box-after').style.backgroundImage = '';
+            openModal('modal-new-photo');
+        }
+
+        function prepareImageFile(input, side) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 640;
+                    const scale = Math.min(1, maxW / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                    preparedImages[side] = dataUrl;
+
+                    const box = document.getElementById(`box-${side}`);
+                    box.style.backgroundImage = `url(${dataUrl})`;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function uploadBeforeAfterPhoto(e) {
+            e.preventDefault();
+            if (!preparedImages.before || !preparedImages.after) {
+                showToast('يرجى اختيار صورتي قبل وبعد أولاً');
+                return;
+            }
+
+            const btn = document.getElementById('btn-save-photo');
+            btn.disabled = true;
+            btn.textContent = 'جاري الرفع والحفظ...';
+
+            const patientId = document.getElementById('photo-patient-select').value;
+            const caption = document.getElementById('photo-caption').value.trim();
+
+            try {
+                let beforeUrl = preparedImages.before;
+                let afterUrl = preparedImages.after;
+
+                // محاولة الرفع إلى Supabase Storage مع بديل Data URL مضغوط لضمان النجاح دائماً
+                try {
+                    const beforeBlob = await (await fetch(preparedImages.before)).blob();
+                    const afterBlob = await (await fetch(preparedImages.after)).blob();
+                    const ts = Date.now();
+                    const bPath = `${currentClinic.id}/${ts}_before.jpg`;
+                    const aPath = `${currentClinic.id}/${ts}_after.jpg`;
+
+                    const [up1, up2] = await Promise.all([
+                        supabaseClient.storage.from('before-after').upload(bPath, beforeBlob, { contentType: 'image/jpeg' }),
+                        supabaseClient.storage.from('before-after').upload(aPath, afterBlob, { contentType: 'image/jpeg' })
+                    ]);
+
+                    if (!up1.error && !up2.error) {
+                        beforeUrl = supabaseClient.storage.from('before-after').getPublicUrl(bPath).data.publicUrl;
+                        afterUrl = supabaseClient.storage.from('before-after').getPublicUrl(aPath).data.publicUrl;
+                    }
+                } catch (storageErr) {
+                    console.warn('Storage fallback used:', storageErr);
+                }
+
+                const { data, error } = await supabaseClient.from('patient_photos').insert([{
+                    clinic_id: currentClinic.id,
+                    patient_id: patientId,
+                    before_url: beforeUrl,
+                    after_url: afterUrl,
+                    caption
+                }]).select().single();
+
+                if (error) throw error;
+                photosList.unshift(data);
+                updatePhotosPatientFilter();
+                renderPhotos();
+                closeModal('modal-new-photo');
+                e.target.reset();
+                showToast('تم حفظ صور قبل وبعد في ملف المريض');
+            } catch (err) {
+                showToast('خطأ في حفظ الصور: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'حفظ ومقارنة الصور';
+            }
+        }
+
+        function renderPhotos() {
+            const container = document.getElementById('photos-list');
+            const filterId = document.getElementById('photos-filter-patient').value;
+            const list = filterId === 'all' ? photosList : photosList.filter(ph => ph.patient_id === filterId);
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-slate-400 text-xs font-bold border border-slate-200/80">لا توجد صور حالات موثقة. اضغط "رفع صور حالة" للبدء.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(ph => {
+                const patient = patientsList.find(p => p.id === ph.patient_id);
+                const dateStr = ph.created_at ? ph.created_at.split('T')[0] : getTodayStr();
+                return `
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-extrabold text-slate-800 text-sm">${patient ? patient.full_name : 'مريض'}</h3>
+                            <span class="text-[11px] text-slate-400 font-bold">${dateStr}</span>
+                        </div>
+                        <button onclick="deletePhoto('${ph.id}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-xl" title="حذف">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="ba-container border border-slate-200" onmousemove="slideCompare(event, this)" ontouchmove="slideCompare(event, this)">
+                        <img src="${ph.after_url}" alt="بعد" class="ba-image">
+                        <span class="absolute top-2.5 left-2.5 bg-brand-700/90 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full z-10">بعد</span>
+                        <div class="ba-before-wrapper" style="width: 50%;">
+                            <img src="${ph.before_url}" alt="قبل">
+                        </div>
+                        <span class="absolute top-2.5 right-2.5 bg-slate-800/80 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full z-10">قبل</span>
+                        <div class="ba-slider-line" style="left: 50%;"></div>
+                        <div class="ba-slider-handle" style="left: 50%;">
+                            <i data-lucide="move-horizontal" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+
+                    ${ph.caption ? `<p class="text-xs text-slate-700 bg-brand-50/60 p-2.5 rounded-xl font-semibold">${ph.caption}</p>` : ''}
+                </div>`;
+            }).join('');
+
+            setTimeout(() => {
+                document.querySelectorAll('.ba-container').forEach(c => {
+                    const img = c.querySelector('.ba-before-wrapper img');
+                    if (img && c.offsetWidth > 0) img.style.width = c.offsetWidth + 'px';
+                });
+            }, 60);
+            lucide.createIcons();
+        }
+
+        function slideCompare(e, container) {
+            const rect = container.getBoundingClientRect();
+            const x = e.touches ? e.touches[0].clientX : e.clientX;
+            const pos = Math.max(5, Math.min(95, ((x - rect.left) / rect.width) * 100));
+            container.querySelector('.ba-before-wrapper').style.width = pos + '%';
+            container.querySelector('.ba-slider-line').style.left = pos + '%';
+            container.querySelector('.ba-slider-handle').style.left = pos + '%';
+        }
+
+        async function deletePhoto(id) {
+            try {
+                await supabaseClient.from('patient_photos').delete().eq('id', id);
+                photosList = photosList.filter(p => p.id !== id);
+                updatePhotosPatientFilter();
+                renderPhotos();
+                showToast('تم حذف الصور');
+            } catch (err) {
+                showToast('خطأ في الحذف');
+            }
+        }
+
+        // ============================================================
+        // 9. إعدادات العيادة
+        // ============================================================
+        function openClinicSettings() {
+            document.getElementById('set-name').value = currentClinic.clinic_name || '';
+            document.getElementById('set-whatsapp').value = currentClinic.whatsapp_phone || '';
+            document.getElementById('set-instapay').value = currentClinic.instapay_link || '';
+            document.getElementById('set-book-url').textContent = getSelfBookingUrl();
+            openModal('modal-settings');
+        }
+
+        async function saveClinicSettings(e) {
+            e.preventDefault();
+            const updates = {
+                clinic_name: document.getElementById('set-name').value.trim(),
+                whatsapp_phone: document.getElementById('set-whatsapp').value.trim(),
+                instapay_link: document.getElementById('set-instapay').value.trim()
+            };
+
+            try {
+                const { error } = await supabaseClient.from('clinics').update(updates).eq('id', currentClinic.id);
+                if (error) throw error;
+                Object.assign(currentClinic, updates);
+                setupDashboardHeader();
+                closeModal('modal-settings');
+                showToast('تم تحديث إعدادات العيادة بنجاح');
+            } catch (err) {
+                showToast('خطأ في حفظ الإعدادات: ' + err.message);
+            }
+        }
+    </script>
+</body>
+</html>
