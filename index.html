@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0f766e">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="description" content="عيادتي برو - إدارة العيادات والمراكز الطبية متعددة الأطباء، طابور الانتظار الحي، الحجز الذاتي، الجلسات والأقساط">
+    <meta name="description" content="عيادتي برو - إدارة العيادات والمراكز الطبية متعددة الأطباء، طابور الانتظار الحي، الحجز الذاتي وإلغاء الحجوزات الفوري">
     <title>عيادتي برو | إدارة العيادات والمراكز الطبية</title>
 
     <!-- خط Cairo العربي -->
@@ -231,8 +231,8 @@
                                 <i data-lucide="smartphone" class="w-4 h-4"></i>
                             </div>
                             <div>
-                                <h2 class="text-xs font-extrabold text-slate-900">متابعة حجوزاتك برقم هاتفك</h2>
-                                <p class="text-[11px] text-slate-500" id="patient-phone-status">أدخل رقم هاتفك لعرض دورك النشط وحجوزاتك</p>
+                                <h2 class="text-xs font-extrabold text-slate-900">متابعة أو إلغاء حجوزاتك برقم هاتفك</h2>
+                                <p class="text-[11px] text-slate-500" id="patient-phone-status">أدخل رقم هاتفك لعرض دورك النشط وإدارته</p>
                             </div>
                         </div>
                         <button type="button" id="btn-change-patient-phone" onclick="clearPatientPhone()" class="hidden text-[11px] text-brand-700 font-extrabold underline">
@@ -265,10 +265,10 @@
                         <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl text-[11px] font-extrabold">
                             <button type="button" onclick="switchPatientHistoryTab('active')" id="ptab-active" class="py-2 rounded-lg bg-white text-brand-700 shadow-sm">الحجوزات النشطة</button>
                             <button type="button" onclick="switchPatientHistoryTab('upcoming')" id="ptab-upcoming" class="py-2 rounded-lg text-slate-500">الحجوزات القادمة</button>
-                            <button type="button" onclick="switchPatientHistoryTab('past')" id="ptab-past" class="py-2 rounded-lg text-slate-500">الزيارات السابقة</button>
+                            <button type="button" onclick="switchPatientHistoryTab('past')" id="ptab-past" class="py-2 rounded-lg text-slate-500">السابقة / الملغاة</button>
                         </div>
 
-                        <div id="patient-bookings-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+                        <div id="patient-bookings-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
                     </div>
                 </div>
 
@@ -578,7 +578,7 @@
     </div>
 
     <!-- ============================================================
-         3. شاشة متابعة الدور الحية للمريض (Public Live Queue Tracker)
+         3. شاشة متابعة الدور الحية للمريض + إلغاء الحجز الفوري
          ============================================================ -->
     <div id="public-patient-screen" class="hidden min-h-screen bg-slate-100 py-6 px-4 flex flex-col justify-between max-w-lg mx-auto">
         <div class="space-y-4">
@@ -586,7 +586,7 @@
                 <div class="bg-gradient-to-br from-brand-700 to-brand-900 text-white p-6 text-center">
                     <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold mb-3">
                         <span class="w-2 h-2 rounded-full bg-emerald-300 animate-ping"></span>
-                        <span>متابعة الطابور المباشر (تحديث تلقائي)</span>
+                        <span>متابعة الطابور المباشر (تحديث تلقائي كل 8 ثوانٍ)</span>
                     </div>
                     <h1 id="pub-clinic-name" class="text-2xl font-extrabold">جاري التحميل...</h1>
                     <p id="pub-clinic-specialty" class="text-brand-100 text-xs font-semibold mt-1"></p>
@@ -650,7 +650,7 @@
 
             <!-- الشاشة 1: طابور الانتظار الحي -->
             <section id="tab-queue" class="space-y-4">
-                <!-- شريط فلترة الطابور حسب الطبيب (يظهر تلقائياً عند وجود أكثر من طبيب في المركز) -->
+                <!-- شريط فلترة الطابور حسب الطبيب -->
                 <div id="dashboard-doctor-filter-bar" class="hidden bg-white p-3 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
                     <span class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5 shrink-0">
                         <i data-lucide="filter" class="w-3.5 h-3.5 text-brand-700"></i>
@@ -725,13 +725,15 @@
                     </form>
                 </div>
 
-                <!-- قائمة طابور اليوم والحجوزات القادمة -->
+                <!-- قائمة طابور اليوم والحجوزات القادمة والملغاة -->
                 <div class="space-y-2.5">
-                    <div class="flex items-center justify-between px-1">
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="switchDashboardQueueFilter('today')" id="dq-filter-today" class="text-xs font-extrabold text-brand-700 underline">طابور اليوم</button>
+                    <div class="flex items-center justify-between px-1 gap-1 flex-wrap">
+                        <div class="flex items-center gap-2 text-xs">
+                            <button type="button" onclick="switchDashboardQueueFilter('today')" id="dq-filter-today" class="font-extrabold text-brand-700 underline">طابور اليوم</button>
                             <span class="text-slate-300">|</span>
-                            <button type="button" onclick="switchDashboardQueueFilter('upcoming')" id="dq-filter-upcoming" class="text-xs font-bold text-slate-500">الحجوزات القادمة (<span id="upcoming-q-count">0</span>)</button>
+                            <button type="button" onclick="switchDashboardQueueFilter('upcoming')" id="dq-filter-upcoming" class="font-bold text-slate-500">القادمة (<span id="upcoming-q-count">0</span>)</button>
+                            <span class="text-slate-300">|</span>
+                            <button type="button" onclick="switchDashboardQueueFilter('cancelled')" id="dq-filter-cancelled" class="font-bold text-slate-500">الملغاة (<span id="cancelled-q-count">0</span>)</button>
                         </div>
                         <button onclick="loadAllClinicData(true)" class="text-xs text-brand-700 font-bold flex items-center gap-1 hover:underline">
                             <i data-lucide="refresh-cw" class="w-3 h-3"></i>
@@ -809,6 +811,29 @@
     <!-- ============================================================
          النوافذ المنبثقة (Modals)
          ============================================================ -->
+
+    <!-- نافذة تأكيد إلغاء الحجز (بديلة لـ confirm الافتراضية) -->
+    <div id="modal-cancel-booking" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+                <i data-lucide="calendar-x" class="w-6 h-6"></i>
+            </div>
+            <div class="space-y-1">
+                <h3 class="font-black text-slate-900 text-base">تأكيد إلغاء الحجز</h3>
+                <p id="cancel-modal-desc" class="text-xs text-slate-600 font-semibold leading-relaxed">
+                    هل أنت متأكد من إلغاء هذا الحجز؟ سيتم إخلاء الدور وتحريك الطابور للمرضى التاليين تلقائياً.
+                </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="closeModal('modal-cancel-booking')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+                    تراجع
+                </button>
+                <button type="button" id="btn-confirm-cancel-booking" onclick="executeBookingCancellation()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition active:scale-95">
+                    نعم، إلغاء الحجز
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- 1. نافذة إضافة باقة مريض جديدة -->
     <div id="modal-new-patient" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
@@ -1123,27 +1148,28 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                 </button>
             </form>
 
-            <!-- التبويب الفرعي 3: باقات الاشتراك (الأساسية / المتكاملة Pro) -->
+            <!-- التبويب الفرعي 3: باقات الاشتراك (الأساسية 150 ج.م / المتكاملة Pro 350 ج.م) -->
             <div id="settings-panel-plans" class="hidden space-y-3">
                 <div class="border border-slate-200 rounded-2xl p-3.5 space-y-2 bg-slate-50">
                     <div class="flex items-center justify-between">
                         <span class="font-black text-sm text-slate-900">الباقة الأساسية (Basic)</span>
-                        <span class="text-xs font-extrabold bg-slate-200 text-slate-800 px-2.5 py-0.5 rounded-full">للعيادات الفردية</span>
+                        <span class="text-xs font-black bg-slate-200 text-slate-900 px-2.5 py-0.5 rounded-full">150 ج.م / شهرياً</span>
                     </div>
                     <ul class="text-xs text-slate-600 space-y-1 font-semibold">
                         <li>✓ إدارة طابور الانتظار الحي + الحجز الذاتي للمرضى</li>
+                        <li>✓ إلغاء الحجوزات الفوري وتحريك الطابور تلقائياً</li>
                         <li>✓ إشعارات واتساب برقم الدور والرابط المباشر</li>
                         <li>✓ طبيب واحد لكل عيادة</li>
                     </ul>
                     <button type="button" onclick="selectSubscriptionTier('basic')" class="w-full py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800 hover:bg-slate-100">
-                        تفعيل الباقة الأساسية
+                        تفعيل الباقة الأساسية (150 ج.م/شهر)
                     </button>
                 </div>
 
                 <div class="border-2 border-brand-600 rounded-2xl p-3.5 space-y-2 bg-brand-50/40">
                     <div class="flex items-center justify-between">
                         <span class="font-black text-sm text-brand-900">الباقة المتكاملة (Pro)</span>
-                        <span class="text-xs font-extrabold bg-brand-700 text-white px-2.5 py-0.5 rounded-full">للمراكز والتخصصات</span>
+                        <span class="text-xs font-black bg-brand-700 text-white px-2.5 py-0.5 rounded-full">350 ج.م / شهرياً</span>
                     </div>
                     <ul class="text-xs text-slate-700 space-y-1 font-semibold">
                         <li>✓ كل مميزات الباقة الأساسية</li>
@@ -1152,7 +1178,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                         <li>✓ ألبوم مقارنة صور "قبل وبعد" غير محدود</li>
                     </ul>
                     <button type="button" onclick="selectSubscriptionTier('pro')" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold shadow-sm">
-                        تفعيل الباقة المتكاملة Pro
+                        تفعيل الباقة المتكاملة Pro (350 ج.م/شهر)
                     </button>
                 </div>
             </div>
@@ -1188,9 +1214,11 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
         let photosList = [];
         let preparedImages = { before: null, after: null };
         let publicRefreshTimer = null;
+        let dashboardPollTimer = null;
         let activePatientPhone = localStorage.getItem('eyadati_patient_phone') || '';
         let patientBookingsCache = [];
         let activePatientHistoryTab = 'active';
+        let pendingCancelContext = null; // { id, source: 'patient_portal' | 'public_tracker' | 'clinic_dashboard', slug, ticket, date }
 
         // ============================================================
         // دوال مساعدة ذكية وتوليد رموز فريدة بلا تصادم
@@ -1243,7 +1271,6 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
             let doctors = Array.isArray(c.doctors_json) ? c.doctors_json
                 : (Array.isArray(localMeta.doctors) ? localMeta.doctors : []);
 
-            // إذا لم يكن هناك قائمة أطباء مخصصة بعد، أنشئ طبيباً افتراضياً من بيانات العيادة
             if (doctors.length === 0) {
                 doctors = [{
                     id: 'doc-default-' + (c.id || '1'),
@@ -1335,7 +1362,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
             setTimeout(() => {
                 el.classList.remove('opacity-100', 'translate-y-0');
                 el.classList.add('opacity-0', 'translate-y-[-10px]');
-            }, 3200);
+            }, 3400);
         }
 
         function openModal(id) {
@@ -1364,6 +1391,57 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
             document.execCommand('copy');
             document.body.removeChild(tmp);
             showToast(toastMessage);
+        }
+
+        // ============================================================
+        // آلية إلغاء الحجز الموحدة (من طرف المريض أو العيادة) + تحريك الطابور تلقائياً
+        // ============================================================
+        function promptCancelBooking(itemId, source, extra = {}) {
+            pendingCancelContext = { id: itemId, source, ...extra };
+            const descEl = document.getElementById('cancel-modal-desc');
+            if (source === 'clinic_dashboard') {
+                descEl.textContent = `هل تريد إلغاء حجز المريض "${extra.patientName || ''}" (تذكرة #${extra.ticket || ''})؟ سيتم تحريك الدور للمرضى التاليين في الطابور تلقائياً.`;
+            } else {
+                descEl.textContent = 'هل أنت متأكد من إلغاء حجزك؟ سيتم إخلاء رقم دورك فوراً ليتقدم المرضى التاليون في الطابور.';
+            }
+            openModal('modal-cancel-booking');
+        }
+
+        async function executeBookingCancellation() {
+            if (!pendingCancelContext || !pendingCancelContext.id) return;
+            const btn = document.getElementById('btn-confirm-cancel-booking');
+            btn.disabled = true;
+            btn.textContent = 'جاري الإلغاء...';
+
+            const ctx = pendingCancelContext;
+            try {
+                // تحديث حالة الحجز إلى 'cancelled' في Supabase ليسمع فوراً عند الجميع
+                const { error } = await supabaseClient
+                    .from('queue_items')
+                    .update({ status: 'cancelled' })
+                    .eq('id', ctx.id);
+
+                if (error) throw error;
+
+                closeModal('modal-cancel-booking');
+                showToast('تم إلغاء الحجز بنجاح وتحديث ترتيب الطابور تلقائياً');
+
+                if (ctx.source === 'clinic_dashboard') {
+                    await loadAllClinicData(false);
+                } else if (ctx.source === 'public_tracker') {
+                    await fetchAndRenderPublicQueue(ctx.slug, ctx.ticket, ctx.date);
+                } else if (ctx.source === 'patient_portal') {
+                    if (activePatientPhone) {
+                        await fetchPatientBookingsByPhone(activePatientPhone);
+                    }
+                }
+            } catch (err) {
+                showToast('تعذر إلغاء الحجز: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'نعم، إلغاء الحجز';
+                pendingCancelContext = null;
+            }
         }
 
         // ============================================================
@@ -1450,7 +1528,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
         }
 
         // ============================================================
-        // 2. بوابة المريض: الدخول برقم الهاتف + دليل العيادات والمراكز
+        // 2. بوابة المريض: الدخول برقم الهاتف + متابعة وإلغاء الحجوزات + دليل العيادات
         // ============================================================
         async function loginPatientByPhone(e) {
             e.preventDefault();
@@ -1472,7 +1550,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
             document.getElementById('patient-phone-form').classList.remove('hidden');
             document.getElementById('patient-bookings-hub').classList.add('hidden');
             document.getElementById('btn-change-patient-phone').classList.add('hidden');
-            document.getElementById('patient-phone-status').textContent = 'أدخل رقم هاتفك لعرض دورك النشط وحجوزاتك';
+            document.getElementById('patient-phone-status').textContent = 'أدخل رقم هاتفك لعرض دورك النشط وإدارته';
         }
 
         async function fetchPatientBookingsByPhone(phone) {
@@ -1535,11 +1613,11 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
 
             let filtered = [];
             if (activePatientHistoryTab === 'active') {
-                filtered = patientBookingsCache.filter(b => b.queue_date === today && b.status !== 'done');
+                filtered = patientBookingsCache.filter(b => b.queue_date === today && (b.status === 'waiting' || b.status === 'in_progress'));
             } else if (activePatientHistoryTab === 'upcoming') {
-                filtered = patientBookingsCache.filter(b => b.queue_date > today && b.status !== 'done');
+                filtered = patientBookingsCache.filter(b => b.queue_date > today && b.status === 'waiting');
             } else {
-                filtered = patientBookingsCache.filter(b => b.status === 'done' || b.queue_date < today);
+                filtered = patientBookingsCache.filter(b => b.status === 'done' || b.status === 'cancelled' || b.queue_date < today);
             }
 
             if (filtered.length === 0) {
@@ -1552,22 +1630,33 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                 const clinicName = clinic ? clinic.clinic_name : 'عيادة طبية';
                 const slug = clinic ? clinic.public_slug : '';
                 const parsed = parseQueueItemDisplay(b);
+                const isCancelled = b.status === 'cancelled';
+                const canCancel = b.status === 'waiting';
 
                 return `
-                <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                            <span class="bg-brand-700 text-white text-[10px] font-black px-2 py-0.5 rounded-md">#${b.ticket_number}</span>
-                            <h4 class="text-xs font-extrabold text-slate-900 truncate">${clinicName}</h4>
+                <div class="bg-slate-50 border ${isCancelled ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200/80'} rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="${isCancelled ? 'bg-rose-600' : 'bg-brand-700'} text-white text-[10px] font-black px-2 py-0.5 rounded-md">#${b.ticket_number}</span>
+                                <h4 class="text-xs font-extrabold text-slate-900 truncate">${clinicName}</h4>
+                                ${isCancelled ? `<span class="bg-rose-100 text-rose-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">ملغى</span>` : ''}
+                            </div>
+                            <p class="text-[11px] text-slate-500 font-semibold mt-0.5">
+                                ${parsed.doctorName ? `${parsed.doctorName} • ` : ''}${formatArabicDate(b.queue_date)} • ${parsed.visitType}
+                            </p>
                         </div>
-                        <p class="text-[11px] text-slate-500 font-semibold mt-0.5">
-                            ${parsed.doctorName ? `${parsed.doctorName} • ` : ''}${formatArabicDate(b.queue_date)} • ${parsed.visitType}
-                        </p>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${slug && !isCancelled ? `
+                                <button type="button" onclick="initPublicPatientView('${slug}', '${b.ticket_number}', '${b.queue_date}')" class="bg-white border border-brand-200 text-brand-700 hover:bg-brand-50 text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl">
+                                    متابعة الدور
+                                </button>` : ''}
+                            ${canCancel ? `
+                                <button type="button" onclick="promptCancelBooking('${b.id}', 'patient_portal')" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl transition">
+                                    إلغاء الحجز
+                                </button>` : ''}
+                        </div>
                     </div>
-                    ${slug ? `
-                        <button type="button" onclick="initPublicPatientView('${slug}', '${b.ticket_number}', '${b.queue_date}')" class="bg-white border border-brand-200 text-brand-700 hover:bg-brand-50 text-[11px] font-extrabold px-3 py-1.5 rounded-xl shrink-0">
-                            متابعة الدور
-                        </button>` : ''}
                 </div>`;
             }).join('');
         }
@@ -1673,7 +1762,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
             }
 
             if (!clinic) {
-                showToast('لم يتم العثور على العيادة المطلوبة');
+                showToast('لم يتم العور على العيادة المطلوبة');
                 showScreen('landing-screen');
                 return;
             }
@@ -1695,7 +1784,6 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                 docsPill.classList.add('hidden');
             }
 
-            // تعبئة قائمة أطباء المركز
             const docSelect = document.getElementById('prof-selected-doctor');
             docSelect.innerHTML = docs.map(d => `<option value="${d.id}">${d.name} (${d.specialty || clinic.specialty})</option>`).join('');
 
@@ -1729,12 +1817,10 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                 feeBadge.classList.add('hidden');
             }
 
-            // أيام ومواعيد عمل الطبيب المختار
             const daysArr = (selectedBookingDoctor.working_days || '6,0,1,2,3,4').split(',').filter(x => x !== '').map(d => DAY_NAMES_AR[Number(d)]);
             document.getElementById('prof-working-days').textContent = `أيام عمل ${selectedBookingDoctor.name}: ${daysArr.join('، ')}`;
             document.getElementById('prof-working-hours').textContent = `المواعيد: ${selectedBookingDoctor.working_hours || 'من 4 مساءً إلى 10 مساءً'}`;
 
-            // التحقق الذكي من يوم العمل الحالي أو اقتراح أقرب يوم عمل متاح
             const slot = getNextAvailableWorkingDate(selectedBookingDoctor.working_days);
             targetBookingDateStr = slot.dateStr;
 
@@ -1771,7 +1857,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                     .eq('clinic_id', openedProfileClinic.id)
                     .eq('queue_date', getTodayStr());
 
-                let items = data || [];
+                let items = (data || []).filter(i => i.status !== 'cancelled');
                 if (selectedBookingDoctor && (openedProfileClinic.doctors || []).length > 1) {
                     items = items.filter(i => {
                         const parsed = parseQueueItemDisplay(i);
@@ -1857,7 +1943,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
         }
 
         // ============================================================
-        // 4. شاشة متابعة الدور الحية للمريض
+        // 4. شاشة متابعة الدور الحية للمريض + زر إلغاء الحجز الفوري
         // ============================================================
         async function initPublicPatientView(slug, ticketParam, dateParam = getTodayStr()) {
             showScreen('public-patient-screen');
@@ -1866,7 +1952,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
             if (publicRefreshTimer) clearInterval(publicRefreshTimer);
             publicRefreshTimer = setInterval(() => {
                 fetchAndRenderPublicQueue(slug, ticketParam, dateParam);
-            }, 15000);
+            }, 8000);
         }
 
         async function fetchAndRenderPublicQueue(slug, ticketParam, dateParam = getTodayStr()) {
@@ -1901,25 +1987,38 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                 const myRecord = allItems.find(i => i.ticket_number === myTicketNum);
                 const myParsed = myRecord ? parseQueueItemDisplay(myRecord) : null;
 
-                // تصفية الطابور لنفس الطبيب إذا كان المركز متعدد الأطباء
-                let items = allItems;
+                // تصفية الطابور النشط (استبعاد الملغاة تلقائياً ليتحرك الدور للأمام)
+                let activeItems = allItems.filter(i => i.status !== 'cancelled');
                 if (myParsed && myParsed.doctorName && (enriched.doctors || []).length > 1) {
-                    items = allItems.filter(i => parseQueueItemDisplay(i).doctorName === myParsed.doctorName);
+                    activeItems = activeItems.filter(i => parseQueueItemDisplay(i).doctorName === myParsed.doctorName);
                 }
 
-                const inProgress = items.find(i => i.status === 'in_progress');
-                const waiting = items.filter(i => i.status === 'waiting');
+                const inProgress = activeItems.find(i => i.status === 'in_progress');
+                const waiting = activeItems.filter(i => i.status === 'waiting');
 
                 let patientSection = '';
                 if (myRecord && myParsed) {
-                    if (!isToday) {
+                    if (myRecord.status === 'cancelled') {
                         patientSection = `
-                            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-1.5">
+                            <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 space-y-2">
+                                <span class="inline-block bg-rose-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">حجز ملغى</span>
+                                <div class="text-rose-900 font-black text-base">تم إلغاء هذا الحجز (#${myTicketNum})</div>
+                                <p class="text-xs text-rose-700 font-semibold">تم إخلاء دورك من الطابور. يمكنك حجز موعد جديد في أي وقت.</p>
+                                <button type="button" onclick="openClinicProfileForPatient('${slug}')" class="mt-2 w-full bg-brand-700 hover:bg-brand-800 text-white font-extrabold py-2.5 rounded-xl text-xs shadow-sm">
+                                    احجز موعداً جديداً الآن
+                                </button>
+                            </div>`;
+                    } else if (!isToday) {
+                        patientSection = `
+                            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-2">
                                 <span class="inline-block bg-amber-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">حجز مسبق مؤكد</span>
                                 <div class="text-2xl font-black text-slate-900">تذكرتك #${myTicketNum}</div>
                                 ${myParsed.doctorName ? `<div class="text-xs font-black text-brand-700">${myParsed.doctorName}</div>` : ''}
                                 <div class="text-xs font-extrabold text-brand-800">الموعد: ${formatArabicDate(dateParam)}</div>
                                 <div class="text-[11px] text-slate-600 font-bold">الاسم: ${myParsed.cleanName} • نوع الزيارة: ${myParsed.visitType}</div>
+                                <button type="button" onclick="promptCancelBooking('${myRecord.id}', 'public_tracker', { slug: '${slug}', ticket: '${myTicketNum}', date: '${dateParam}' })" class="w-full mt-2 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold transition">
+                                    إلغاء هذا الحجز
+                                </button>
                             </div>`;
                     } else if (myRecord.status === 'in_progress') {
                         patientSection = `
@@ -1935,9 +2034,10 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                                 <div class="text-slate-800 font-extrabold text-sm">تمت زيارتك بنجاح ✓ نتمنى لك دوام الصحة</div>
                             </div>`;
                     } else {
+                        // حساب عدد المرضى الفعليين أمامه (مع استبعاد أي حجز ملغى تلقائياً)
                         const ahead = waiting.filter(w => w.ticket_number < myTicketNum).length + (inProgress ? 1 : 0);
                         patientSection = `
-                            <div class="bg-brand-50 border border-brand-200 rounded-2xl p-4 space-y-1.5">
+                            <div class="bg-brand-50 border border-brand-200 rounded-2xl p-4 space-y-2">
                                 <div class="flex items-center justify-center gap-2 flex-wrap">
                                     <span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">في الانتظار</span>
                                     <span class="bg-purple-100 text-purple-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">${myParsed.visitType}</span>
@@ -1949,13 +2049,17 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                                     ${ahead === 0 ? 'أنت التالي مباشرة للدخول!' : `متبقي أمامك ${ahead} ${ahead === 1 ? 'مريض' : 'مرضى'}`}
                                 </div>
                                 <div class="text-[11px] text-slate-500 font-bold">الوقت التقديري للانتظار: حوالي ${ahead * 15} دقيقة</div>
+                                <button type="button" onclick="promptCancelBooking('${myRecord.id}', 'public_tracker', { slug: '${slug}', ticket: '${myTicketNum}', date: '${dateParam}' })" class="w-full mt-2 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                                    <span>إلغاء الحجز وإخلاء الدور</span>
+                                </button>
                             </div>`;
                     }
                 }
 
                 bodyEl.innerHTML = `
                     ${patientSection}
-                    ${isToday ? `
+                    ${isToday && myRecord?.status !== 'cancelled' ? `
                     <div class="relative w-36 h-36 mx-auto flex items-center justify-center">
                         <div class="absolute inset-0 rounded-full bg-brand-100 animate-pulse-ring"></div>
                         <div class="relative w-32 h-32 rounded-full bg-white border-4 border-brand-600 shadow-md flex flex-col items-center justify-center">
@@ -1965,7 +2069,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                     </div>` : ''}
 
                     <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 flex items-center justify-between text-xs">
-                        <span class="text-slate-500 font-bold">إجمالي الحجوزات في ${formatArabicDate(dateParam)}:</span>
+                        <span class="text-slate-500 font-bold">المنتظرون حالياً في ${formatArabicDate(dateParam)}:</span>
                         <span class="font-black text-slate-800 bg-white px-3 py-1 rounded-lg border border-slate-200">${waiting.length} مرضى</span>
                     </div>
 
@@ -2153,6 +2257,12 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                 syncDashboardDoctorsUI();
                 showScreen('dashboard-screen');
                 await loadAllClinicData();
+
+                // تحديث تلقائي كل 10 ثوانٍ في لوحة العيادة لالتقاط أي حجز أو إلغاء من المرضى فوراً
+                if (dashboardPollTimer) clearInterval(dashboardPollTimer);
+                dashboardPollTimer = setInterval(() => {
+                    if (currentClinic) loadAllClinicData(false);
+                }, 10000);
             } catch (err) {
                 console.error(err);
                 showAuthAlert('حدث خطأ في تحميل بيانات العيادة: ' + err.message);
@@ -2162,6 +2272,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
         }
 
         async function handleLogout() {
+            if (dashboardPollTimer) clearInterval(dashboardPollTimer);
             await supabaseClient.auth.signOut();
             currentUser = null;
             currentClinic = null;
@@ -2172,7 +2283,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
         }
 
         // ============================================================
-        // 6. إدارة لوحة تحكم العيادة والمركز متعدد الأطباء
+        // 6. إدارة لوحة تحكم العيادة والمركز متعدد الأطباء + إلغاء الحجوزات
         // ============================================================
         function setupDashboardHeader() {
             document.getElementById('header-clinic-name').textContent = currentClinic.clinic_name;
@@ -2241,8 +2352,9 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
 
         function switchDashboardQueueFilter(filter) {
             dashboardQueueFilter = filter;
-            document.getElementById('dq-filter-today').className = filter === 'today' ? 'text-xs font-extrabold text-brand-700 underline' : 'text-xs font-bold text-slate-500';
-            document.getElementById('dq-filter-upcoming').className = filter === 'upcoming' ? 'text-xs font-extrabold text-brand-700 underline' : 'text-xs font-bold text-slate-500';
+            document.getElementById('dq-filter-today').className = filter === 'today' ? 'font-extrabold text-brand-700 underline' : 'font-bold text-slate-500';
+            document.getElementById('dq-filter-upcoming').className = filter === 'upcoming' ? 'font-extrabold text-brand-700 underline' : 'font-bold text-slate-500';
+            document.getElementById('dq-filter-cancelled').className = filter === 'cancelled' ? 'font-extrabold text-rose-700 underline' : 'font-bold text-slate-500';
             renderQueue();
         }
 
@@ -2265,7 +2377,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                 if (notify) showToast('تم تحديث البيانات بنجاح');
             } catch (err) {
                 console.error(err);
-                showToast('حدث خطأ أثناء تحميل البيانات');
+                if (notify) showToast('حدث خطأ أثناء تحميل البيانات');
             }
         }
 
@@ -2280,14 +2392,17 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                 return arr.filter(i => parseQueueItemDisplay(i).doctorName === filterDocName);
             };
 
-            const todayItems = filterByDoc(allClinicQueueItems.filter(i => i.queue_date === today));
-            const upcomingItems = filterByDoc(allClinicQueueItems.filter(i => i.queue_date > today));
+            const allTodayItems = filterByDoc(allClinicQueueItems.filter(i => i.queue_date === today));
+            const activeTodayItems = allTodayItems.filter(i => i.status !== 'cancelled');
+            const upcomingItems = filterByDoc(allClinicQueueItems.filter(i => i.queue_date > today && i.status !== 'cancelled'));
+            const cancelledItems = filterByDoc(allClinicQueueItems.filter(i => i.status === 'cancelled'));
 
             document.getElementById('upcoming-q-count').textContent = upcomingItems.length;
+            document.getElementById('cancelled-q-count').textContent = cancelledItems.length;
 
-            const inProgress = todayItems.find(i => i.status === 'in_progress');
-            const waiting = todayItems.filter(i => i.status === 'waiting');
-            const done = todayItems.filter(i => i.status === 'done');
+            const inProgress = activeTodayItems.find(i => i.status === 'in_progress');
+            const waiting = activeTodayItems.filter(i => i.status === 'waiting');
+            const done = activeTodayItems.filter(i => i.status === 'done');
 
             document.getElementById('stat-waiting-count').textContent = waiting.length;
             document.getElementById('stat-current-num').textContent = inProgress ? `#${inProgress.ticket_number}` : '--';
@@ -2302,28 +2417,44 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                 targetAddDocName = dObj ? dObj.name : '';
             }
             const itemsForNextTicket = targetAddDocName
-                ? allClinicQueueItems.filter(i => i.queue_date === today && parseQueueItemDisplay(i).doctorName === targetAddDocName)
-                : todayItems;
+                ? allTodayItems.filter(i => parseQueueItemDisplay(i).doctorName === targetAddDocName)
+                : allTodayItems;
 
             const maxTicket = itemsForNextTicket.reduce((m, i) => Math.max(m, i.ticket_number), 0);
             document.getElementById('next-ticket-badge').textContent = `الدور التالي: #${maxTicket + 1}`;
 
-            const activeList = dashboardQueueFilter === 'today' ? todayItems : upcomingItems;
+            let activeList = activeTodayItems;
+            if (dashboardQueueFilter === 'upcoming') activeList = upcomingItems;
+            else if (dashboardQueueFilter === 'cancelled') activeList = cancelledItems;
 
             if (activeList.length === 0) {
-                listEl.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-slate-400 text-xs font-bold border border-slate-200/80">${dashboardQueueFilter === 'today' ? 'لا يوجد مرضى في طابور اليوم بعد' : 'لا توجد حجوزات قادمة مسجلة'}</div>`;
+                const emptyText = dashboardQueueFilter === 'today'
+                    ? 'لا يوجد مرضى نشطون في طابور اليوم'
+                    : (dashboardQueueFilter === 'upcoming' ? 'لا توجد حجوزات قادمة مسجلة' : 'لا توجد حجوزات ملغاة');
+                listEl.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-slate-400 text-xs font-bold border border-slate-200/80">${emptyText}</div>`;
                 return;
             }
 
+            // تحديد أول مريض منتظر في الطابور لتمييزه بشارة "التالي للدخول"
+            const nextWaitingId = waiting.length > 0 ? waiting[0].id : null;
+
             listEl.innerHTML = activeList.map(item => {
                 let badge = '', cardStyle = 'bg-white border-slate-200/80', ticketStyle = 'bg-slate-100 text-slate-700';
+                const isNextUp = item.id === nextWaitingId;
+
                 if (item.status === 'in_progress') {
                     badge = `<span class="bg-emerald-100 text-emerald-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">بالداخل الآن</span>`;
                     cardStyle = 'bg-emerald-50/40 border-emerald-400';
                     ticketStyle = 'bg-emerald-600 text-white';
                 } else if (item.status === 'waiting') {
-                    badge = `<span class="bg-amber-100 text-amber-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">بالانتظار</span>`;
-                    ticketStyle = 'bg-brand-100 text-brand-800';
+                    badge = isNextUp
+                        ? `<span class="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">التالي للدخول</span>`
+                        : `<span class="bg-amber-100 text-amber-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">بالانتظار</span>`;
+                    ticketStyle = isNextUp ? 'bg-amber-500 text-white' : 'bg-brand-100 text-brand-800';
+                } else if (item.status === 'cancelled') {
+                    badge = `<span class="bg-rose-100 text-rose-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">تم الإلغاء</span>`;
+                    cardStyle = 'bg-rose-50/30 border-rose-200 opacity-80';
+                    ticketStyle = 'bg-rose-100 text-rose-700';
                 } else {
                     badge = `<span class="bg-slate-100 text-slate-500 text-[10px] font-bold px-2 py-0.5 rounded-full">تم الكشف</span>`;
                     cardStyle = 'bg-slate-50 border-slate-200/60 opacity-75';
@@ -2336,7 +2467,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                 const dateBadge = item.queue_date > today ? `<span class="bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full">${formatArabicDate(item.queue_date)}</span>` : '';
 
                 const patientLink = getPublicQueueUrl(item.ticket_number, item.queue_date);
-                const waText = encodeURIComponent(`أهلاً بك أ/ ${parsed.cleanName} في ${currentClinic.clinic_name} 🏥\n${parsed.doctorName ? `الطبيب: *${parsed.doctorName}*\n` : ''}نوع الزيارة: *${parsed.visitType}*\nرقم دورك (${formatArabicDate(item.queue_date)}): *#${item.ticket_number}*\nتابع دورك لحظة بلحظة من هاتفك:\n${patientLink}`);
+                const waText = encodeURIComponent(`أهلاً بك أ/ ${parsed.cleanName} في ${currentClinic.clinic_name} 🏥\n${parsed.doctorName ? `الطبيب: *${parsed.doctorName}*\n` : ''}نوع الزيارة: *${parsed.visitType}*\nرقم دورك (${formatArabicDate(item.queue_date)}): *#${item.ticket_number}*\nتابع دورك أو أدر حجزك لحظة بلحظة من هاتفك:\n${patientLink}`);
                 const waHref = item.patient_phone ? `https://wa.me/${formatWaPhone(item.patient_phone)}?text=${waText}` : `https://wa.me/?text=${waText}`;
 
                 return `
@@ -2359,31 +2490,35 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                                 <p class="text-[11px] text-slate-400 font-mono mt-0.5" dir="ltr">${item.patient_phone || 'بدون رقم هاتف'}</p>
                             </div>
                         </div>
-                        <button onclick="deleteQueueItem('${item.id}')" title="حذف" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition">
+                        <button onclick="deleteQueueItem('${item.id}')" title="حذف نهائي" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                     </div>
 
                     <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-1.5 flex-wrap">
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
                             ${item.status === 'waiting' ? `
                                 <button onclick="updateQueueStatus('${item.id}', 'in_progress')" class="bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl transition active:scale-95">
-                                    إدخال للطبيب
+                                    دخول الكشف
+                                </button>
+                                <button onclick="promptCancelBooking('${item.id}', 'clinic_dashboard', { patientName: '${parsed.cleanName.replace(/'/g, '')}', ticket: '${item.ticket_number}' })" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold px-2.5 py-1.5 rounded-xl transition">
+                                    إلغاء الحجز
                                 </button>` : ''}
                             ${item.status === 'in_progress' ? `
                                 <button onclick="updateQueueStatus('${item.id}', 'done')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl transition active:scale-95">
-                                    إنهاء الجلسة
+                                    تم الكشف
                                 </button>` : ''}
-                            ${item.status === 'done' ? `
-                                <button onclick="updateQueueStatus('${item.id}', 'waiting')" class="bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1.5 rounded-xl">
+                            ${item.status === 'done' || item.status === 'cancelled' ? `
+                                <button onclick="updateQueueStatus('${item.id}', 'waiting')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-2.5 py-1.5 rounded-xl">
                                     إعادة للطابور
                                 </button>` : ''}
                         </div>
 
+                        ${item.status !== 'cancelled' ? `
                         <a href="${waHref}" target="_blank" class="bg-whatsapp-500 hover:bg-whatsapp-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl flex items-center gap-1 shadow-sm transition active:scale-95">
                             <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                             <span>واتساب</span>
-                        </a>
+                        </a>` : ''}
                     </div>
                 </div>`;
             }).join('');
@@ -3001,7 +3136,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF 
                 currentClinic.subscription_tier = tier;
                 saveLocalClinicMeta(currentClinic);
                 setupDashboardHeader();
-                showToast(tier === 'pro' ? 'تم تفعيل الباقة المتكاملة Pro بنجاح' : 'تم تفعيل الباقة الأساسية');
+                showToast(tier === 'pro' ? 'تم تفعيل الباقة المتكاملة Pro (350 ج.م/شهر)' : 'تم تفعيل الباقة الأساسية (150 ج.م/شهر)');
             } catch (err) {
                 showToast('حدث خطأ: ' + err.message);
             }
