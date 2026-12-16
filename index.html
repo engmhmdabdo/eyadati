@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0f766e">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="description" content="عيادتي برو - إدارة العيادات والمراكز الطبية متعددة الأطباء، طابور الانتظار الحي، الحجز الذاتي وإلغاء الحجوزات الفوري">
+    <meta name="description" content="عيادتي برو - نظام إدارة العيادات والمراكز الطبية متعددة الأطباء، الحجز الذاتي وإلغاء الحجوزات الفوري">
     <title>عيادتي برو | إدارة العيادات والمراكز الطبية</title>
 
     <!-- خط Cairo العربي -->
@@ -21,29 +21,35 @@
     <!-- أيقونات Lucide -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- إعدادات PWA Manifest -->
+    <!-- إعدادات PWA Manifest & Service Worker للتغليف على Google Play -->
     <script>
-        (function injectManifest() {
+        (function setupPWA() {
             try {
+                const startUrl = window.location.href.split('?')[0];
                 const manifestObj = {
                     name: "عيادتي برو - إدارة العيادات والمراكز الطبية",
                     short_name: "عيادتي برو",
-                    start_url: window.location.href.split('?')[0],
+                    description: "نظام إدارة العيادات والمراكز الطبية والحجز المباشر بدون انتظار",
+                    start_url: startUrl,
+                    scope: "./",
                     display: "standalone",
+                    orientation: "portrait",
                     background_color: "#f1f5f9",
                     theme_color: "#0f766e",
                     dir: "rtl",
                     lang: "ar",
                     icons: [
                         {
-                            src: "https://placehold.co/192x192/0f766e/ffffff?text=Eyadati",
+                            src: "https://placehold.co/192x192/0f766e/ffffff.png?text=Eyadati+Pro",
                             sizes: "192x192",
-                            type: "image/png"
+                            type: "image/png",
+                            purpose: "any maskable"
                         },
                         {
-                            src: "https://placehold.co/512x512/0f766e/ffffff?text=Eyadati",
+                            src: "https://placehold.co/512x512/0f766e/ffffff.png?text=Eyadati+Pro",
                             sizes: "512x512",
-                            type: "image/png"
+                            type: "image/png",
+                            purpose: "any maskable"
                         }
                     ]
                 };
@@ -53,7 +59,7 @@
                 link.href = URL.createObjectURL(blob);
                 document.head.appendChild(link);
             } catch (e) {
-                console.warn('Manifest injection skipped:', e);
+                console.warn('PWA manifest setup skipped:', e);
             }
         })();
 
@@ -124,12 +130,12 @@
         <p class="text-sm font-bold text-slate-600">جاري تشغيل عيادتي برو...</p>
     </div>
 
-    <!-- شريط تنبيه إعداد مفتاح Supabase Anon Key إذا لم يكن مضبوطاً -->
+    <!-- شريط تنبيه إعداد مفتاح Supabase Publishable Key -->
     <div id="supabase-setup-banner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs">
         <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 text-amber-900 font-bold">
                 <i data-lucide="database" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                <span>وضع المعاينة المحلية نشط — لربط قاعدة بيانات Supabase الحية أدخل مفتاح <code class="bg-amber-100 px-1 rounded">anon public key</code> مرة واحدة.</span>
+                <span>وضع المعاينة المحلية نشط — لربط قاعدة بيانات Supabase الحية أدخل مفتاح <code class="bg-amber-100 px-1 rounded">sb_publishable_...</code> مرة واحدة.</span>
             </div>
             <button type="button" onclick="openSupabaseKeyModal()" class="bg-amber-600 hover:bg-amber-700 text-white font-extrabold px-3 py-1 rounded-lg transition">
                 ربط Supabase الآن
@@ -213,20 +219,20 @@
                     <!-- بحث سريع -->
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-2.5"></i>
-                        <input type="text" id="filter-clinic-search" oninput="filterPublicClinics()" placeholder="ابحث باسم المركز، الطبيب، التخصص، أو كود العيادة (مثل clinic-850)..." class="w-full pr-9 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-brand-600 focus:bg-white">
+                        <input type="text" id="filter-clinic-search" oninput="filterPublicClinics()" placeholder="ابحث باسم المركز، الطبيب، التخصص، أو كود العيادة..." class="w-full pr-9 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-brand-600 focus:bg-white">
                     </div>
 
                     <!-- فلتر الدولة والمدينة -->
                     <div class="grid grid-cols-2 gap-2">
                         <select id="filter-country" onchange="filterPublicClinics()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-brand-600">
                             <option value="all">🌍 كل الدول</option>
-                            <option value="مصر">🇪🇬 مصر</option>
-                            <option value="السعودية">🇸🇦 السعودية</option>
-                            <option value="الإمارات">🇦🇪 الإمارات</option>
-                            <option value="الكويت">🇰🇼 الكويت</option>
-                            <option value="قطر">🇶🇦 قطر</option>
-                            <option value="الأردن">🇯🇴 الأردن</option>
-                            <option value="أخرى">🌐 دول أخرى</option>
+                            <option value="EG">🇪🇬 مصر</option>
+                            <option value="SA">🇸🇦 السعودية</option>
+                            <option value="AE">🇦🇪 الإمارات</option>
+                            <option value="KW">🇰🇼 الكويت</option>
+                            <option value="QA">🇶🇦 قطر</option>
+                            <option value="JO">🇯🇴 الأردن</option>
+                            <option value="OTHER">🌐 دول أخرى</option>
                         </select>
                         <input type="text" id="filter-city" oninput="filterPublicClinics()" placeholder="المدينة / المحافظة..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-brand-600 focus:bg-white">
                     </div>
@@ -256,8 +262,8 @@
                 <!-- نموذج تسجيل الدخول -->
                 <form id="form-login" onsubmit="handleLogin(event)" class="space-y-3.5">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
-                        <input type="email" id="login-email" required placeholder="doctor@clinic.com" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left focus:outline-none focus:border-brand-600 focus:bg-white" dir="ltr">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني أو كود العيادة</label>
+                        <input type="text" id="login-email" required placeholder="doctor@clinic.com" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left focus:outline-none focus:border-brand-600 focus:bg-white" dir="ltr">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
@@ -286,13 +292,13 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">الدولة *</label>
                             <select id="reg-country" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:border-brand-600">
-                                <option value="مصر">🇪🇬 مصر</option>
-                                <option value="السعودية">🇸🇦 السعودية</option>
-                                <option value="الإمارات">🇦🇪 الإمارات</option>
-                                <option value="الكويت">🇰🇼 الكويت</option>
-                                <option value="قطر">🇶🇦 قطر</option>
-                                <option value="الأردن">🇯🇴 الأردن</option>
-                                <option value="أخرى">🌐 دولة أخرى</option>
+                                <option value="EG">🇪🇬 مصر</option>
+                                <option value="SA">🇸🇦 السعودية</option>
+                                <option value="AE">🇦🇪 الإمارات</option>
+                                <option value="KW">🇰🇼 الكويت</option>
+                                <option value="QA">🇶🇦 قطر</option>
+                                <option value="JO">🇯🇴 الأردن</option>
+                                <option value="OTHER">🌐 دولة أخرى</option>
                             </select>
                         </div>
                         <div>
@@ -372,7 +378,7 @@
                 </a>
             </div>
             <div class="pt-2 border-t border-white/15 flex items-center justify-between text-xs text-brand-100">
-                <span id="book-clinic-hours">مواعيد العمل: 04:00 م - 10:00 م</span>
+                <span id="book-clinic-hours">مواعيد العمل: 10:00 ص - 10:00 م</span>
                 <span id="book-live-waiting-pill" class="bg-white/15 px-2.5 py-1 rounded-lg font-extrabold text-white">بالانتظار الآن: 0</span>
             </div>
         </div>
@@ -394,7 +400,11 @@
             <div class="grid grid-cols-2 gap-2.5">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">نوع الزيارة *</label>
-                    <select id="book-visit-type" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-brand-600"></select>
+                    <select id="book-visit-type" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:border-brand-600">
+                        <option value="كشف جديد">كشف جديد</option>
+                        <option value="إعادة / استشارة">إعادة / استشارة</option>
+                        <option value="متابعة جلسة">متابعة جلسة</option>
+                    </select>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ الحجز *</label>
@@ -581,7 +591,7 @@
             </div>
 
             <!-- ====================================================
-                 تبويب 2: أطباء المركز الطبي (Multi-Doctor Management)
+                 تبويب 2: أطباء المركز الطبي (doctors_list)
                  ==================================================== -->
             <div id="dash-tab-doctors" class="hidden space-y-4">
                 <div class="bg-white rounded-3xl border border-slate-200/90 p-4 shadow-sm flex items-center justify-between">
@@ -638,7 +648,7 @@
             </div>
 
             <!-- ====================================================
-                 تبويب 5: الاشتراكات والإعدادات (Plans & Settings)
+                 تبويب 5: الاشتراكات والإعدادات (plan_tier & Settings)
                  ==================================================== -->
             <div id="dash-tab-settings" class="hidden space-y-4">
                 <!-- باقات الاشتراك الجاهزة لمتجر جوجل بلاي -->
@@ -718,14 +728,26 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2.5">
+                    <div class="grid grid-cols-3 gap-2.5">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">بداية العمل</label>
-                            <input type="time" id="set-work-start" value="16:00" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">الدولة</label>
+                            <select id="set-country" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+                                <option value="EG">🇪🇬 مصر</option>
+                                <option value="SA">🇸🇦 السعودية</option>
+                                <option value="AE">🇦🇪 الإمارات</option>
+                                <option value="KW">🇰🇼 الكويت</option>
+                                <option value="QA">🇶🇦 قطر</option>
+                                <option value="JO">🇯🇴 الأردن</option>
+                                <option value="OTHER">🌐 أخرى</option>
+                            </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">نهاية العمل</label>
-                            <input type="time" id="set-work-end" value="22:00" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">المدينة</label>
+                            <input type="text" id="set-city" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ساعات العمل</label>
+                            <input type="text" id="set-working-hours" placeholder="04:00 م - 10:00 م" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
                         </div>
                     </div>
 
@@ -733,59 +755,6 @@
                         حفظ التعديلات
                     </button>
                 </form>
-
-                <!-- كود SQL لإنشاء/تحديث الجداول في Supabase -->
-                <div class="bg-slate-900 text-slate-100 rounded-3xl p-4 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-brand-200">كود SQL لقاعدة بيانات Supabase</span>
-                        <button type="button" onclick="copySqlSchema()" class="bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-extrabold px-3 py-1 rounded-lg">
-                            نسخ الكود
-                        </button>
-                    </div>
-                    <p class="text-[11px] text-slate-400">استخدم هذا الكود في Supabase SQL Editor لضمان وجود جميع الأعمدة وصلاحيات التحديث:</p>
-                    <pre id="sql-schema-code" class="bg-slate-950 p-3 rounded-xl text-[10px] text-emerald-300 overflow-x-auto font-mono leading-relaxed" dir="ltr">CREATE TABLE IF NOT EXISTS public.clinics (
-  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
-  slug text UNIQUE NOT NULL,
-  name text NOT NULL,
-  specialty text,
-  country text DEFAULT 'مصر',
-  city text,
-  phone text,
-  instapay_link text,
-  email text UNIQUE NOT NULL,
-  password text NOT NULL,
-  plan text DEFAULT 'basic',
-  doctors jsonb DEFAULT '[]'::jsonb,
-  working_days jsonb DEFAULT '[0,1,2,3,4,6]'::jsonb,
-  work_start text DEFAULT '16:00',
-  work_end text DEFAULT '22:00',
-  visit_types jsonb DEFAULT '["كشف جديد","إعادة / استشارة","جلسة علاجية"]'::jsonb,
-  created_at timestamptz DEFAULT now()
-);
-
-CREATE TABLE IF NOT EXISTS public.queue_items (
-  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
-  clinic_id uuid REFERENCES public.clinics(id) ON DELETE CASCADE,
-  doctor_id text,
-  doctor_name text,
-  patient_name text NOT NULL,
-  patient_phone text,
-  visit_type text DEFAULT 'كشف جديد',
-  booking_date text NOT NULL,
-  ticket_number int NOT NULL,
-  status text DEFAULT 'waiting',
-  notes text,
-  created_at timestamptz DEFAULT now()
-);
-
-ALTER TABLE public.clinics ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Allow clinics all" ON public.clinics;
-CREATE POLICY "Allow clinics all" ON public.clinics FOR ALL USING (true) WITH CHECK (true);
-
-ALTER TABLE public.queue_items ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "Allow queue_items all" ON public.queue_items;
-CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true) WITH CHECK (true);</pre>
-                </div>
             </div>
         </main>
 
@@ -872,7 +841,11 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             <div class="grid grid-cols-2 gap-2.5">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">نوع الزيارة</label>
-                    <select id="walkin-visit-type" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold"></select>
+                    <select id="walkin-visit-type" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+                        <option value="كشف جديد">كشف جديد</option>
+                        <option value="إعادة / استشارة">إعادة / استشارة</option>
+                        <option value="متابعة جلسة">متابعة جلسة</option>
+                    </select>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">التاريخ</label>
@@ -906,30 +879,26 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                     <input type="text" id="doc-specialty" list="specialties-datalist" required placeholder="تخصص الطبيب" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                 </div>
             </div>
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">سعر الكشف</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">سعر الكشف (ج.م)</label>
                     <input type="number" id="doc-fee" value="200" min="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">من الساعة</label>
-                    <input type="time" id="doc-start" value="16:00" class="w-full px-2 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">إلى الساعة</label>
-                    <input type="time" id="doc-end" value="22:00" class="w-full px-2 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ساعات العمل</label>
+                    <input type="text" id="doc-hours" value="04:00 م - 10:00 م" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
                 </div>
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">أيام العمل</label>
                 <div class="grid grid-cols-4 gap-1.5 text-[11px] font-bold" id="doc-days-checkboxes">
-                    <label class="flex items-center gap-1 bg-slate-50 p-1.5 rounded-lg border border-slate-200"><input type="checkbox" value="6" checked> السبت</label>
-                    <label class="flex items-center gap-1 bg-slate-50 p-1.5 rounded-lg border border-slate-200"><input type="checkbox" value="0" checked> الأحد</label>
-                    <label class="flex items-center gap-1 bg-slate-50 p-1.5 rounded-lg border border-slate-200"><input type="checkbox" value="1" checked> الاثنين</label>
-                    <label class="flex items-center gap-1 bg-slate-50 p-1.5 rounded-lg border border-slate-200"><input type="checkbox" value="2" checked> الثلاثاء</label>
-                    <label class="flex items-center gap-1 bg-slate-50 p-1.5 rounded-lg border border-slate-200"><input type="checkbox" value="3" checked> الأربعاء</label>
-                    <label class="flex items-center gap-1 bg-slate-50 p-1.5 rounded-lg border border-slate-200"><input type="checkbox" value="4" checked> الخميس</label>
-                    <label class="flex items-center gap-1 bg-slate-50 p-1.5 rounded-lg border border-slate-200"><input type="checkbox" value="5"> الجمعة</label>
+                    <label class="flex items-center gap-1 bg-slate-50 p-1.5 rounded-lg border border-slate-200"><input type="checkbox" value="السبت" checked> السبت</label>
+                    <label class="flex items-center gap-1 bg-slate-50 p-1.5 rounded-lg border border-slate-200"><input type="checkbox" value="الأحد" checked> الأحد</label>
+                    <label class="flex items-center gap-1 bg-slate-50 p-1.5 rounded-lg border border-slate-200"><input type="checkbox" value="الاثنين" checked> الاثنين</label>
+                    <label class="flex items-center gap-1 bg-slate-50 p-1.5 rounded-lg border border-slate-200"><input type="checkbox" value="الثلاثاء" checked> الثلاثاء</label>
+                    <label class="flex items-center gap-1 bg-slate-50 p-1.5 rounded-lg border border-slate-200"><input type="checkbox" value="الأربعاء" checked> الأربعاء</label>
+                    <label class="flex items-center gap-1 bg-slate-50 p-1.5 rounded-lg border border-slate-200"><input type="checkbox" value="الخميس" checked> الخميس</label>
+                    <label class="flex items-center gap-1 bg-slate-50 p-1.5 rounded-lg border border-slate-200"><input type="checkbox" value="الجمعة"> الجمعة</label>
                 </div>
             </div>
             <button type="submit" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-extrabold py-3 rounded-xl text-xs transition">
@@ -938,7 +907,7 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
         </form>
     </div>
 
-    <!-- نافذة إضافة ملف مريض وجلسات -->
+    <!-- نافذة إضافة ملف مريض وجلسات (`patients`) -->
     <div id="patient-record-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <form onsubmit="savePatientRecord(event)" class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
             <div class="flex items-center justify-between">
@@ -983,7 +952,7 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
         </form>
     </div>
 
-    <!-- نافذة إضافة صورة قبل وبعد -->
+    <!-- نافذة إضافة صورة قبل وبعد (`patient_photos`) -->
     <div id="photo-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <form onsubmit="savePatientPhoto(event)" class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
             <div class="flex items-center justify-between">
@@ -1003,7 +972,7 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">وصف مختصر</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات</label>
                     <input type="text" id="photo-caption" placeholder="الجلسة الأولى..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
                 </div>
             </div>
@@ -1015,7 +984,7 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
         </form>
     </div>
 
-    <!-- نافذة إعداد مفتاح Supabase Anon Key -->
+    <!-- نافذة إعداد مفتاح Supabase Publishable Key -->
     <div id="supabase-key-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <form onsubmit="saveSupabaseConfig(event)" class="bg-white rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl">
             <div class="flex items-center justify-between">
@@ -1023,15 +992,15 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                 <button type="button" onclick="closeSupabaseKeyModal()" class="p-1.5 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <p class="text-[11px] text-slate-500 leading-relaxed">
-                أدخل مفتاح <strong>anon public</strong> من لوحة تحكم Supabase (Project Settings → API) لتفعيل المزامنة السحابية الحية بين جميع الأجهزة.
+                أدخل مفتاح <strong>Publishable key</strong> (<code class="bg-slate-100 px-1 rounded">sb_publishable_...</code>) من لوحة تحكم Supabase (Settings → API Keys) لتفعيل المزامنة السحابية الحية فوراً.
             </p>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">رابط المشروع (Supabase URL)</label>
                 <input type="url" id="sb-url-input" value="https://uzrxmggcoscnxgfblmce.supabase.co" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-left font-mono" dir="ltr">
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">مفتاح Anon Key</label>
-                <input type="text" id="sb-key-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-left font-mono" dir="ltr">
+                <label class="block text-xs font-bold text-slate-700 mb-1">مفتاح Publishable Key</label>
+                <input type="text" id="sb-key-input" placeholder="sb_publishable_..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-left font-mono" dir="ltr">
             </div>
             <div class="flex gap-2">
                 <button type="button" onclick="closeSupabaseKeyModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">إغلاق</button>
@@ -1041,11 +1010,11 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
     </div>
 
     <!-- ============================================================
-         المنطق البرمجي الرئيسي (JavaScript)
+         المنطق البرمجي الرئيسي المتطابق مع قاعدة بيانات Supabase
          ============================================================ -->
     <script>
         // ============================================================
-        // 1. دوال الوقت والتاريخ الأساسية (مُعرّفة في أعلى السكريبت لمنع أي ReferenceError)
+        // 1. الدوال المساعدة الأساسية (مُعرّفة في أعلى السكريبت)
         // ============================================================
         function getTodayStr() {
             const now = new Date();
@@ -1053,18 +1022,7 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             return new Date(now.getTime() - offsetMs).toISOString().split('T')[0];
         }
 
-        function formatTime(timeStr) {
-            if (!timeStr) return '';
-            const parts = String(timeStr).split(':');
-            if (parts.length < 2) return timeStr;
-            let h = parseInt(parts[0], 10);
-            const m = parts[1];
-            const ampm = h >= 12 ? 'م' : 'ص';
-            h = h % 12 || 12;
-            return `${h}:${m} ${ampm}`;
-        }
-
-        function formatArabicDate(dateStr) {
+        function formatDateAr(dateStr) {
             if (!dateStr) return '';
             const today = getTodayStr();
             if (dateStr === today) return `اليوم (${dateStr})`;
@@ -1074,10 +1032,52 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             return `${days[d.getDay()]} ${dateStr}`;
         }
 
+        // دوال قراءة آمنة لأعمدة clinics لمنع ظهور undefined نهائياً
+        function getClinicTitle(c) {
+            if (!c) return 'عيادة طبية';
+            return c.clinic_name || c.name || 'عيادة طبية';
+        }
+
+        function getClinicSlug(c) {
+            if (!c) return '';
+            return c.public_slug || c.slug || '';
+        }
+
+        function getClinicPhone(c) {
+            if (!c) return '';
+            return c.whatsapp_phone || c.phone || '';
+        }
+
+        function getClinicDoctors(c) {
+            if (!c) return [];
+            if (Array.isArray(c.doctors_list) && c.doctors_list.length > 0) return c.doctors_list;
+            if (Array.isArray(c.doctors) && c.doctors.length > 0) return c.doctors;
+            return [{
+                id: 'default-doc',
+                name: getClinicTitle(c),
+                specialty: c.specialty || 'رعاية طبية',
+                fee: 200,
+                working_days: Array.isArray(c.working_days) ? c.working_days : ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'],
+                working_hours: c.working_hours || '10:00 ص - 10:00 م'
+            }];
+        }
+
+        function getCountryLabel(code) {
+            const map = {
+                'EG': 'مصر',
+                'SA': 'السعودية',
+                'AE': 'الإمارات',
+                'KW': 'الكويت',
+                'QA': 'قطر',
+                'JO': 'الأردن',
+                'OTHER': 'دولي'
+            };
+            return map[code] || code || 'مصر';
+        }
+
         function generateClinicSlug() {
-            const num = Math.floor(100 + Math.random() * 900);
-            const rand = Math.random().toString(36).substring(2, 4);
-            return `clinic-${num}${rand}`;
+            const num = Math.floor(10000 + Math.random() * 90000);
+            return `clinic-${num}`;
         }
 
         function hideGlobalLoader() {
@@ -1110,14 +1110,14 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
         // ============================================================
         const DEFAULT_SUPABASE_URL = 'https://uzrxmggcoscnxgfblmce.supabase.co';
         let supabaseUrl = localStorage.getItem('eyadati_sb_url') || DEFAULT_SUPABASE_URL;
-        let supabaseAnonKey = localStorage.getItem('eyadati_sb_anon_key') || '';
+        let supabasePublishableKey = localStorage.getItem('eyadati_supabase_key') || localStorage.getItem('eyadati_sb_anon_key') || '';
         let supabaseClient = null;
         let isCloudConnected = false;
 
         function initSupabaseClient() {
             try {
-                if (supabaseUrl && supabaseAnonKey && window.supabase && typeof window.supabase.createClient === 'function') {
-                    supabaseClient = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
+                if (supabaseUrl && supabasePublishableKey && window.supabase && typeof window.supabase.createClient === 'function') {
+                    supabaseClient = window.supabase.createClient(supabaseUrl, supabasePublishableKey);
                     isCloudConnected = true;
                     document.getElementById('supabase-setup-banner')?.classList.add('hidden');
                 } else {
@@ -1133,7 +1133,7 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
 
         function openSupabaseKeyModal() {
             document.getElementById('sb-url-input').value = supabaseUrl || DEFAULT_SUPABASE_URL;
-            document.getElementById('sb-key-input').value = supabaseAnonKey || '';
+            document.getElementById('sb-key-input').value = supabasePublishableKey || '';
             document.getElementById('supabase-key-modal').classList.remove('hidden');
         }
 
@@ -1146,18 +1146,19 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             const url = document.getElementById('sb-url-input').value.trim();
             const key = document.getElementById('sb-key-input').value.trim();
             localStorage.setItem('eyadati_sb_url', url);
-            localStorage.setItem('eyadati_sb_anon_key', key);
+            localStorage.setItem('eyadati_supabase_key', key);
             supabaseUrl = url;
-            supabaseAnonKey = key;
+            supabasePublishableKey = key;
             initSupabaseClient();
             closeSupabaseKeyModal();
             showToast(isCloudConnected ? 'تم ربط Supabase بنجاح!' : 'تم حفظ الإعدادات');
             await refreshDirectoryClinics();
+            const savedPhone = localStorage.getItem('eyadati_patient_phone');
+            if (savedPhone) await lookupPatientBookings(savedPhone);
         }
 
-        // بيانات تجريبية افتراضية تعمل فوراً حتى قبل ربط السحابة
         function getLocalDB() {
-            const raw = localStorage.getItem('eyadati_local_db_v3');
+            const raw = localStorage.getItem('eyadati_local_db_v4');
             if (raw) {
                 try { return JSON.parse(raw); } catch (e) {}
             }
@@ -1165,36 +1166,32 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                 clinics: [
                     {
                         id: 'demo-clinic-1',
-                        slug: 'clinic-850',
-                        name: 'مركز النور التخصصي',
+                        public_slug: 'clinic-85012',
+                        clinic_name: 'مركز النور التخصصي',
                         specialty: 'أسنان وتجميل',
-                        country: 'مصر',
+                        country: 'EG',
                         city: 'القاهرة',
-                        phone: '01000000850',
+                        whatsapp_phone: '01000000850',
                         instapay_link: '',
-                        email: 'demo@eyadati.com',
-                        password: '123456',
-                        plan: 'pro',
-                        doctors: [
-                            { id: 'doc-1', name: 'د. أحمد كمال', specialty: 'زراعة وتجميل الأسنان', fee: 250, work_start: '16:00', work_end: '22:00', working_days: [6, 0, 1, 2, 3, 4] },
-                            { id: 'doc-2', name: 'د. سارة محمود', specialty: 'تقويم الأسنان', fee: 200, work_start: '17:00', work_end: '21:00', working_days: [6, 1, 3] }
-                        ],
-                        working_days: [6, 0, 1, 2, 3, 4],
-                        work_start: '16:00',
-                        work_end: '22:00',
-                        visit_types: ['كشف جديد', 'إعادة / استشارة', 'جلسة علاجية']
+                        plan_tier: 'pro',
+                        working_hours: '04:00 م - 10:00 م',
+                        working_days: ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'],
+                        doctors_list: [
+                            { id: 'doc-1', name: 'د. أحمد كمال', specialty: 'زراعة وتجميل الأسنان', fee: 250, working_hours: '04:00 م - 10:00 م', working_days: ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'] },
+                            { id: 'doc-2', name: 'د. سارة محمود', specialty: 'تقويم الأسنان', fee: 200, working_hours: '05:00 م - 09:00 م', working_days: ['السبت', 'الاثنين', 'الأربعاء'] }
+                        ]
                     }
                 ],
                 queue_items: [],
                 patients: [],
                 patient_photos: []
             };
-            localStorage.setItem('eyadati_local_db_v3', JSON.stringify(seed));
+            localStorage.setItem('eyadati_local_db_v4', JSON.stringify(seed));
             return seed;
         }
 
         function saveLocalDB(db) {
-            localStorage.setItem('eyadati_local_db_v3', JSON.stringify(db));
+            localStorage.setItem('eyadati_local_db_v4', JSON.stringify(db));
         }
 
         // ============================================================
@@ -1241,11 +1238,11 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                     }
                 }
 
-                // فحص رابط حجز مباشر ?clinic=slug
+                // فحص رابط حجز مباشر ?clinic=public_slug
                 const params = new URLSearchParams(window.location.search);
                 const clinicSlugParam = params.get('clinic');
                 if (clinicSlugParam) {
-                    const matched = directoryClinics.find(c => c.slug === clinicSlugParam);
+                    const matched = directoryClinics.find(c => getClinicSlug(c) === clinicSlugParam);
                     if (matched) {
                         openClinicBookingView(matched.id);
                         return;
@@ -1329,7 +1326,7 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
         }
 
         // ============================================================
-        // 5. جلب العيادات وفلترتها
+        // 5. جلب العيادات وفلترتها (متطابق مع clinic_name & public_slug)
         // ============================================================
         async function refreshDirectoryClinics() {
             const localDb = getLocalDB();
@@ -1358,13 +1355,18 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             const city = (document.getElementById('filter-city')?.value || '').trim().toLowerCase();
 
             const filtered = directoryClinics.filter(c => {
-                const matchCountry = country === 'all' || (c.country || 'مصر') === country;
-                const matchCity = !city || (c.city || '').toLowerCase().includes(city);
-                const doctorsText = Array.isArray(c.doctors) ? c.doctors.map(d => `${d.name} ${d.specialty}`).join(' ').toLowerCase() : '';
+                const cTitle = getClinicTitle(c).toLowerCase();
+                const cSlug = getClinicSlug(c).toLowerCase();
+                const cCountry = c.country || 'EG';
+                const cCity = (c.city || '').toLowerCase();
+                const doctorsText = getClinicDoctors(c).map(d => `${d.name} ${d.specialty}`).join(' ').toLowerCase();
+
+                const matchCountry = country === 'all' || cCountry === country;
+                const matchCity = !city || cCity.includes(city);
                 const matchSearch = !search ||
-                    (c.name || '').toLowerCase().includes(search) ||
+                    cTitle.includes(search) ||
                     (c.specialty || '').toLowerCase().includes(search) ||
-                    (c.slug || '').toLowerCase().includes(search) ||
+                    cSlug.includes(search) ||
                     doctorsText.includes(search);
                 return matchCountry && matchCity && matchSearch;
             });
@@ -1378,17 +1380,23 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             }
 
             container.innerHTML = filtered.map(c => {
-                const docsCount = Array.isArray(c.doctors) && c.doctors.length > 0 ? c.doctors.length : 1;
+                const title = getClinicTitle(c);
+                const slug = getClinicSlug(c);
+                const docs = getClinicDoctors(c);
+                const countryName = getCountryLabel(c.country);
+                const cityPart = c.city ? ` • ${c.city}` : '';
+                const docsPart = docs.length > 1 ? ` • ${docs.length} أطباء` : '';
+
                 return `
                 <div onclick="openClinicBookingView('${c.id}')" class="cursor-pointer bg-slate-50 hover:bg-brand-50/70 border border-slate-200/90 hover:border-brand-300 rounded-2xl p-3.5 transition flex items-center justify-between gap-3">
                     <div class="min-w-0 space-y-1">
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <span class="text-[10px] font-extrabold bg-brand-100 text-brand-800 px-2 py-0.5 rounded-md">${c.specialty || 'عيادة طبية'}</span>
-                            <span class="text-[10px] font-mono text-slate-400">${c.slug}</span>
+                            ${slug ? `<span class="text-[10px] font-mono text-slate-400">${slug}</span>` : ''}
                         </div>
-                        <h3 class="text-sm font-black text-slate-900 truncate">${c.name}</h3>
+                        <h3 class="text-sm font-black text-slate-900 truncate">${title}</h3>
                         <p class="text-[11px] text-slate-500 font-semibold truncate">
-                            ${c.country || 'مصر'} ${c.city ? '• ' + c.city : ''} ${docsCount > 1 ? `• ${docsCount} أطباء` : ''}
+                            ${countryName}${cityPart}${docsPart}
                         </p>
                     </div>
                     <span class="bg-brand-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl shrink-0 shadow-xs">
@@ -1409,51 +1417,59 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             btn.disabled = true;
 
             try {
-                const slug = (document.getElementById('reg-slug').value.trim() || generateClinicSlug()).toLowerCase();
+                const publicSlug = (document.getElementById('reg-slug').value.trim() || generateClinicSlug()).toLowerCase();
                 const firstDocName = document.getElementById('reg-first-doctor').value.trim();
                 const specialty = document.getElementById('reg-specialty').value.trim();
+                const email = document.getElementById('reg-email').value.trim().toLowerCase();
+                const password = document.getElementById('reg-password').value;
 
+                const defaultDays = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
                 const newClinicPayload = {
-                    slug,
-                    name: document.getElementById('reg-clinic-name').value.trim(),
+                    public_slug: publicSlug,
+                    clinic_name: document.getElementById('reg-clinic-name').value.trim(),
                     specialty,
                     country: document.getElementById('reg-country').value,
                     city: document.getElementById('reg-city').value.trim(),
-                    phone: document.getElementById('reg-whatsapp').value.trim(),
+                    whatsapp_phone: document.getElementById('reg-whatsapp').value.trim(),
                     instapay_link: document.getElementById('reg-instapay').value.trim(),
-                    email: document.getElementById('reg-email').value.trim().toLowerCase(),
-                    password: document.getElementById('reg-password').value,
-                    plan: 'basic',
-                    doctors: [
+                    plan_tier: 'basic',
+                    working_hours: '04:00 م - 10:00 م',
+                    working_days: defaultDays,
+                    doctors_list: [
                         {
                             id: 'doc-' + Date.now(),
                             name: firstDocName,
                             specialty: specialty,
                             fee: 200,
-                            work_start: '16:00',
-                            work_end: '22:00',
-                            working_days: [6, 0, 1, 2, 3, 4]
+                            working_hours: '04:00 م - 10:00 م',
+                            working_days: defaultDays
                         }
-                    ],
-                    working_days: [6, 0, 1, 2, 3, 4],
-                    work_start: '16:00',
-                    work_end: '22:00',
-                    visit_types: ['كشف جديد', 'إعادة / استشارة', 'جلسة علاجية']
+                    ]
                 };
 
                 let createdClinic = null;
 
                 if (isCloudConnected && supabaseClient) {
+                    // إنشاء مستخدم Auth في Supabase أولاً إذا أمكن، ثم إدراج صف العيادة
+                    let ownerId = null;
+                    try {
+                        const { data: authData } = await supabaseClient.auth.signUp({ email, password });
+                        ownerId = authData?.user?.id || null;
+                    } catch (authErr) {
+                        console.warn('Supabase auth signUp optional fallback:', authErr);
+                    }
+
+                    const insertObj = ownerId ? { ...newClinicPayload, owner_id: ownerId } : newClinicPayload;
                     const { data, error } = await supabaseClient
                         .from('clinics')
-                        .insert([newClinicPayload])
+                        .insert([insertObj])
                         .select()
                         .single();
 
                     if (error) {
                         if (error.code === '23505') {
-                            newClinicPayload.slug = generateClinicSlug();
-                            const retry = await supabaseClient.from('clinics').insert([newClinicPayload]).select().single();
+                            insertObj.public_slug = generateClinicSlug();
+                            const retry = await supabaseClient.from('clinics').insert([insertObj]).select().single();
                             if (retry.error) throw retry.error;
                             createdClinic = retry.data;
                         } else {
@@ -1464,14 +1480,13 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                     }
                 } else {
                     const db = getLocalDB();
-                    if (db.clinics.some(c => c.email === newClinicPayload.email)) {
-                        throw new Error('هذا البريد الإلكتروني مسجل بالفعل.');
-                    }
                     createdClinic = { id: 'clinic-' + Date.now(), ...newClinicPayload, created_at: new Date().toISOString() };
                     db.clinics.unshift(createdClinic);
                     saveLocalDB(db);
                 }
 
+                // حفظ بيانات الدخول محلياً لسهولة الدخول السريع
+                localStorage.setItem(`eyadati_cred_${email}`, JSON.stringify({ clinicId: createdClinic.id, password }));
                 currentClinic = createdClinic;
                 localStorage.setItem('eyadati_logged_clinic', JSON.stringify(currentClinic));
                 showToast('تم إنشاء حساب العيادة بنجاح!');
@@ -1489,32 +1504,69 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             e.preventDefault();
             const alertBox = document.getElementById('auth-alert');
             alertBox.classList.add('hidden');
-            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const identifier = document.getElementById('login-email').value.trim().toLowerCase();
             const password = document.getElementById('login-password').value;
 
             try {
                 let matchedClinic = null;
+
                 if (isCloudConnected && supabaseClient) {
-                    const { data, error } = await supabaseClient
-                        .from('clinics')
-                        .select('*')
-                        .eq('email', email)
-                        .eq('password', password)
-                        .maybeSingle();
-                    if (error) throw error;
-                    matchedClinic = data;
+                    // 1. محاولة تسجيل الدخول عبر Supabase Auth إذا كان بريداً إلكترونياً
+                    if (identifier.includes('@')) {
+                        const { data: authData } = await supabaseClient.auth.signInWithPassword({
+                            email: identifier,
+                            password
+                        });
+                        if (authData?.user?.id) {
+                            const { data: clinicRow } = await supabaseClient
+                                .from('clinics')
+                                .select('*')
+                                .eq('owner_id', authData.user.id)
+                                .maybeSingle();
+                            if (clinicRow) matchedClinic = clinicRow;
+                        }
+                    }
+
+                    // 2. البحث بكود العيادة أو البريد المحفوظ محلياً
+                    if (!matchedClinic) {
+                        const savedCred = localStorage.getItem(`eyadati_cred_${identifier}`);
+                        if (savedCred) {
+                            const parsedCred = JSON.parse(savedCred);
+                            if (parsedCred.password === password) {
+                                const { data: clinicRow } = await supabaseClient
+                                    .from('clinics')
+                                    .select('*')
+                                    .eq('id', parsedCred.clinicId)
+                                    .maybeSingle();
+                                if (clinicRow) matchedClinic = clinicRow;
+                            }
+                        }
+                    }
+
+                    // 3. البحث المباشر بـ public_slug
+                    if (!matchedClinic) {
+                        const { data: slugClinic } = await supabaseClient
+                            .from('clinics')
+                            .select('*')
+                            .eq('public_slug', identifier)
+                            .maybeSingle();
+                        if (slugClinic) matchedClinic = slugClinic;
+                    }
                 } else {
                     const db = getLocalDB();
-                    matchedClinic = db.clinics.find(c => c.email === email && c.password === password);
+                    matchedClinic = db.clinics.find(c =>
+                        getClinicSlug(c).toLowerCase() === identifier ||
+                        (c.email && c.email.toLowerCase() === identifier)
+                    );
                 }
 
                 if (!matchedClinic) {
-                    throw new Error('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+                    throw new Error('بيانات الدخول غير صحيحة أو العيادة غير مسجلة');
                 }
 
                 currentClinic = matchedClinic;
                 localStorage.setItem('eyadati_logged_clinic', JSON.stringify(currentClinic));
-                showToast(`مرحباً بك في ${currentClinic.name}`);
+                showToast(`مرحباً بك في ${getClinicTitle(currentClinic)}`);
                 await openClinicDashboard();
             } catch (err) {
                 alertBox.textContent = err.message;
@@ -1538,10 +1590,12 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             if (!currentClinic) return;
             showScreen('dashboard-screen');
 
-            document.getElementById('dash-clinic-name').textContent = currentClinic.name;
-            document.getElementById('dash-clinic-sub').textContent = `${currentClinic.specialty || ''} • كود: ${currentClinic.slug}`;
+            document.getElementById('dash-clinic-name').textContent = getClinicTitle(currentClinic);
+            document.getElementById('dash-clinic-sub').textContent = `${currentClinic.specialty || ''} • كود: ${getClinicSlug(currentClinic)}`;
+
             const planBadge = document.getElementById('dash-plan-badge');
-            if (currentClinic.plan === 'pro') {
+            const currentPlan = currentClinic.plan_tier || currentClinic.plan || 'basic';
+            if (currentPlan === 'pro') {
                 planBadge.textContent = 'الباقة المتكاملة Pro';
                 planBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0';
             } else {
@@ -1566,23 +1620,16 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
         }
 
         function populateClinicDoctorSelectors() {
-            const doctors = Array.isArray(currentClinic.doctors) && currentClinic.doctors.length > 0
-                ? currentClinic.doctors
-                : [{ id: 'default-doc', name: currentClinic.name, specialty: currentClinic.specialty }];
+            const doctors = getClinicDoctors(currentClinic);
 
             const filterSel = document.getElementById('dash-queue-doctor-filter');
             const currentFilter = filterSel.value;
             filterSel.innerHTML = `<option value="all">جميع الأطباء (${doctors.length})</option>` +
-                doctors.map(d => `<option value="${d.id}">${d.name} (${d.specialty || ''})</option>`).join('');
+                doctors.map(d => `<option value="${d.name}">${d.name} (${d.specialty || ''})</option>`).join('');
             if (currentFilter) filterSel.value = currentFilter;
 
             const walkinSel = document.getElementById('walkin-doctor-select');
-            walkinSel.innerHTML = doctors.map(d => `<option value="${d.id}">${d.name} - ${d.specialty || ''}</option>`).join('');
-
-            const visitTypes = Array.isArray(currentClinic.visit_types) && currentClinic.visit_types.length > 0
-                ? currentClinic.visit_types
-                : ['كشف جديد', 'إعادة / استشارة', 'جلسة علاجية'];
-            document.getElementById('walkin-visit-type').innerHTML = visitTypes.map(v => `<option value="${v}">${v}</option>`).join('');
+            walkinSel.innerHTML = doctors.map(d => `<option value="${d.name}">${d.name} - ${d.specialty || ''}</option>`).join('');
         }
 
         function switchDashboardTab(tab) {
@@ -1620,11 +1667,11 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                         .from('queue_items')
                         .select('*')
                         .eq('clinic_id', currentClinic.id)
-                        .eq('booking_date', selectedDate)
+                        .eq('visit_date', selectedDate)
                         .order('ticket_number', { ascending: true });
 
                     if (doctorFilter !== 'all') {
-                        query = query.eq('doctor_id', doctorFilter);
+                        query = query.eq('doctor_name', doctorFilter);
                     }
 
                     const { data, error } = await query;
@@ -1639,7 +1686,7 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
 
             const db = getLocalDB();
             clinicQueueItems = (db.queue_items || [])
-                .filter(item => item.clinic_id === currentClinic.id && item.booking_date === selectedDate && (doctorFilter === 'all' || item.doctor_id === doctorFilter))
+                .filter(item => item.clinic_id === currentClinic.id && (item.visit_date || item.booking_date) === selectedDate && (doctorFilter === 'all' || item.doctor_name === doctorFilter))
                 .sort((a, b) => a.ticket_number - b.ticket_number);
             renderClinicQueueList();
         }
@@ -1700,11 +1747,11 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                             </div>
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                    <h4 class="text-sm font-black text-slate-900 truncate">${item.patient_name}</h4>
+                                    <h4 class="text-sm font-black text-slate-900 truncate">${item.patient_name || 'مريض'}</h4>
                                     ${badgeHtml}
                                 </div>
                                 <p class="text-[11px] text-slate-500 font-semibold truncate">
-                                    ${item.doctor_name ? `👨‍⚕️ ${item.doctor_name} • ` : ''}${item.visit_type || 'كشف'} ${item.patient_phone ? `• ${item.patient_phone}` : ''}
+                                    ${item.doctor_name ? `👨‍⚕️ ${item.doctor_name} • ` : ''}${item.visit_type || 'كشف جديد'} ${item.patient_phone ? `• ${item.patient_phone}` : ''}
                                 </p>
                             </div>
                         </div>
@@ -1764,12 +1811,13 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
         async function restoreCancelledBooking(itemId) {
             const target = clinicQueueItems.find(i => i.id === itemId);
             if (!target) return;
+            const targetDate = target.visit_date || target.booking_date;
             const activeForSameDoc = clinicQueueItems.filter(i =>
-                i.doctor_id === target.doctor_id &&
-                i.booking_date === target.booking_date &&
+                (i.doctor_name || '') === (target.doctor_name || '') &&
+                (i.visit_date || i.booking_date) === targetDate &&
                 (i.status === 'waiting' || i.status === 'in_progress')
             );
-            const nextTicket = activeForSameDoc.reduce((max, i) => Math.max(max, i.ticket_number), 0) + 1;
+            const nextTicket = activeForSameDoc.reduce((max, i) => Math.max(max, Number(i.ticket_number) || 0), 0) + 1;
 
             try {
                 if (isCloudConnected && supabaseClient) {
@@ -1824,7 +1872,6 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                 let cancelledItem = null;
 
                 if (isCloudConnected && supabaseClient) {
-                    // 1. تحديث حالة الحجز إلى cancelled مع التحقق الصريح بـ .select()
                     const { data: updatedRows, error } = await supabaseClient
                         .from('queue_items')
                         .update({ status: 'cancelled' })
@@ -1833,22 +1880,22 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
 
                     if (error) throw error;
                     if (!updatedRows || updatedRows.length === 0) {
-                        throw new Error('لم يتم السماح بتحديث الحجز في Supabase (تأكد من صلاحيات RLS)');
+                        throw new Error('تعذر تحديث الحجز في قاعدة البيانات');
                     }
                     cancelledItem = updatedRows[0];
 
-                    // 2. جلب الحجوزات المنتظرة التالية لنفس العيادة والطبيب واليوم لإنقاص رقم التذكرة وتحريك الطابور
+                    const itemDate = cancelledItem.visit_date || cancelledItem.booking_date;
                     let nextQuery = supabaseClient
                         .from('queue_items')
                         .select('*')
                         .eq('clinic_id', cancelledItem.clinic_id)
-                        .eq('booking_date', cancelledItem.booking_date)
+                        .eq('visit_date', itemDate)
                         .eq('status', 'waiting')
                         .gt('ticket_number', cancelledItem.ticket_number)
                         .order('ticket_number', { ascending: true });
 
-                    if (cancelledItem.doctor_id) {
-                        nextQuery = nextQuery.eq('doctor_id', cancelledItem.doctor_id);
+                    if (cancelledItem.doctor_name) {
+                        nextQuery = nextQuery.eq('doctor_name', cancelledItem.doctor_name);
                     }
 
                     const { data: subsequentItems } = await nextQuery;
@@ -1856,7 +1903,7 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                         for (const nextItem of subsequentItems) {
                             await supabaseClient
                                 .from('queue_items')
-                                .update({ ticket_number: Math.max(1, nextItem.ticket_number - 1) })
+                                .update({ ticket_number: Math.max(1, Number(nextItem.ticket_number) - 1) })
                                 .eq('id', nextItem.id);
                         }
                     }
@@ -1867,11 +1914,12 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                     db.queue_items[idx].status = 'cancelled';
                     cancelledItem = { ...db.queue_items[idx] };
 
+                    const itemDate = cancelledItem.visit_date || cancelledItem.booking_date;
                     db.queue_items.forEach(item => {
                         if (
                             item.clinic_id === cancelledItem.clinic_id &&
-                            item.booking_date === cancelledItem.booking_date &&
-                            (item.doctor_id || '') === (cancelledItem.doctor_id || '') &&
+                            (item.visit_date || item.booking_date) === itemDate &&
+                            (item.doctor_name || '') === (cancelledItem.doctor_name || '') &&
                             item.status === 'waiting' &&
                             item.ticket_number > cancelledItem.ticket_number
                         ) {
@@ -1913,23 +1961,19 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
 
         async function submitWalkInQueue(e) {
             e.preventDefault();
-            const docSel = document.getElementById('walkin-doctor-select');
-            const doctorId = docSel.value;
-            const doctors = currentClinic.doctors || [];
-            const docObj = doctors.find(d => d.id === doctorId);
-            const doctorName = docObj ? docObj.name : currentClinic.name;
-            const bookingDate = document.getElementById('walkin-date').value || getTodayStr();
+            const doctorName = document.getElementById('walkin-doctor-select').value || getClinicTitle(currentClinic);
+            const visitDate = document.getElementById('walkin-date').value || getTodayStr();
 
             try {
-                const nextTicket = await computeNextTicketNumber(currentClinic.id, doctorId, bookingDate);
+                const nextTicket = await computeNextTicketNumber(currentClinic.id, doctorName, visitDate);
                 const payload = {
                     clinic_id: currentClinic.id,
-                    doctor_id: doctorId,
+                    clinic_name: getClinicTitle(currentClinic),
                     doctor_name: doctorName,
                     patient_name: document.getElementById('walkin-name').value.trim(),
                     patient_phone: document.getElementById('walkin-phone').value.trim(),
                     visit_type: document.getElementById('walkin-visit-type').value,
-                    booking_date: bookingDate,
+                    visit_date: visitDate,
                     ticket_number: nextTicket,
                     status: 'waiting'
                 };
@@ -1952,25 +1996,25 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             }
         }
 
-        async function computeNextTicketNumber(clinicId, doctorId, bookingDate) {
+        async function computeNextTicketNumber(clinicId, doctorName, visitDate) {
             let existing = [];
             if (isCloudConnected && supabaseClient) {
                 let q = supabaseClient
                     .from('queue_items')
-                    .select('ticket_number, status, doctor_id')
+                    .select('ticket_number, status, doctor_name')
                     .eq('clinic_id', clinicId)
-                    .eq('booking_date', bookingDate)
+                    .eq('visit_date', visitDate)
                     .neq('status', 'cancelled');
-                if (doctorId) q = q.eq('doctor_id', doctorId);
+                if (doctorName) q = q.eq('doctor_name', doctorName);
                 const { data } = await q;
                 existing = data || [];
             } else {
                 const db = getLocalDB();
                 existing = (db.queue_items || []).filter(i =>
                     i.clinic_id === clinicId &&
-                    i.booking_date === bookingDate &&
+                    (i.visit_date || i.booking_date) === visitDate &&
                     i.status !== 'cancelled' &&
-                    (!doctorId || i.doctor_id === doctorId)
+                    (!doctorName || i.doctor_name === doctorName)
                 );
             }
             const maxNum = existing.reduce((max, item) => Math.max(max, Number(item.ticket_number) || 0), 0);
@@ -1986,46 +2030,42 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             selectedBookingClinic = clinic;
 
             showScreen('patient-booking-screen');
-            document.getElementById('book-clinic-slug-badge').textContent = clinic.slug;
+            const title = getClinicTitle(clinic);
+            const slug = getClinicSlug(clinic);
+            const phone = getClinicPhone(clinic);
+
+            document.getElementById('book-clinic-slug-badge').textContent = slug;
             document.getElementById('book-clinic-specialty').textContent = clinic.specialty || 'رعاية طبية';
-            document.getElementById('book-clinic-name').textContent = clinic.name;
-            document.getElementById('book-clinic-location').textContent = `${clinic.country || 'مصر'} ${clinic.city ? '• ' + clinic.city : ''}`;
-            document.getElementById('book-clinic-wa-btn').href = clinic.phone ? `https://wa.me/${clinic.phone.replace(/\D/g, '')}` : '#';
+            document.getElementById('book-clinic-name').textContent = title;
+            document.getElementById('book-clinic-location').textContent = `${getCountryLabel(clinic.country)}${clinic.city ? ' • ' + clinic.city : ''}`;
+            document.getElementById('book-clinic-wa-btn').href = phone ? `https://wa.me/${phone.replace(/\D/g, '')}` : '#';
             document.getElementById('book-date').value = getTodayStr();
             document.getElementById('book-date').min = getTodayStr();
 
             const savedPhone = localStorage.getItem('eyadati_patient_phone');
             if (savedPhone) document.getElementById('book-patient-phone').value = savedPhone;
 
-            const doctors = Array.isArray(clinic.doctors) && clinic.doctors.length > 0
-                ? clinic.doctors
-                : [{ id: 'default-doc', name: clinic.name, specialty: clinic.specialty, fee: 200, work_start: clinic.work_start || '16:00', work_end: clinic.work_end || '22:00', working_days: clinic.working_days || [6, 0, 1, 2, 3, 4] }];
-
+            const doctors = getClinicDoctors(clinic);
             const docSelect = document.getElementById('book-doctor-select');
-            docSelect.innerHTML = doctors.map(d => `<option value="${d.id}">${d.name} (${d.specialty || ''})</option>`).join('');
-
-            const visitTypes = Array.isArray(clinic.visit_types) && clinic.visit_types.length > 0
-                ? clinic.visit_types
-                : ['كشف جديد', 'إعادة / استشارة', 'جلسة علاجية'];
-            document.getElementById('book-visit-type').innerHTML = visitTypes.map(v => `<option value="${v}">${v}</option>`).join('');
+            docSelect.innerHTML = doctors.map(d => `<option value="${d.name}">${d.name} (${d.specialty || ''})</option>`).join('');
 
             await onBookingDoctorChange();
         }
 
         async function onBookingDoctorChange() {
             if (!selectedBookingClinic) return;
-            const docId = document.getElementById('book-doctor-select').value;
-            const doctors = selectedBookingClinic.doctors || [];
-            const doc = doctors.find(d => d.id === docId) || doctors[0];
+            const docName = document.getElementById('book-doctor-select').value;
+            const doctors = getClinicDoctors(selectedBookingClinic);
+            const doc = doctors.find(d => d.name === docName) || doctors[0];
 
             if (doc) {
-                document.getElementById('book-doctor-details').textContent = `الكشف: ${doc.fee || 200} ج.م • المواعيد: ${formatTime(doc.work_start)} إلى ${formatTime(doc.work_end)}`;
-                document.getElementById('book-clinic-hours').textContent = `مواعيد العمل: ${formatTime(doc.work_start)} - ${formatTime(doc.work_end)}`;
+                const hours = doc.working_hours || selectedBookingClinic.working_hours || '10:00 ص - 10:00 م';
+                document.getElementById('book-doctor-details').textContent = `الكشف: ${doc.fee || 200} ج.م • المواعيد: ${hours}`;
+                document.getElementById('book-clinic-hours').textContent = `مواعيد العمل: ${hours}`;
             }
 
             validateBookingDate();
 
-            // تحديث عدد المنتظرين للطبيب المختار اليوم
             const today = getTodayStr();
             let waitingCount = 0;
             if (isCloudConnected && supabaseClient) {
@@ -2033,18 +2073,18 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                     .from('queue_items')
                     .select('id')
                     .eq('clinic_id', selectedBookingClinic.id)
-                    .eq('booking_date', today)
+                    .eq('visit_date', today)
                     .eq('status', 'waiting');
-                if (doc) q = q.eq('doctor_id', doc.id);
+                if (doc) q = q.eq('doctor_name', doc.name);
                 const { data } = await q;
                 waitingCount = (data || []).length;
             } else {
                 const db = getLocalDB();
                 waitingCount = (db.queue_items || []).filter(i =>
                     i.clinic_id === selectedBookingClinic.id &&
-                    i.booking_date === today &&
+                    (i.visit_date || i.booking_date) === today &&
                     i.status === 'waiting' &&
-                    (!doc || i.doctor_id === doc.id)
+                    (!doc || i.doctor_name === doc.name)
                 ).length;
             }
             document.getElementById('book-live-waiting-pill').textContent = `بالانتظار الآن: ${waitingCount}`;
@@ -2057,13 +2097,17 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                 warnEl.classList.add('hidden');
                 return;
             }
-            const docId = document.getElementById('book-doctor-select').value;
-            const doc = (selectedBookingClinic.doctors || []).find(d => d.id === docId);
-            const allowedDays = doc?.working_days || selectedBookingClinic.working_days || [6, 0, 1, 2, 3, 4];
-            const dayIdx = new Date(dateVal + 'T00:00:00').getDay();
+            const docName = document.getElementById('book-doctor-select').value;
+            const doc = getClinicDoctors(selectedBookingClinic).find(d => d.name === docName);
+            const allowedDays = Array.isArray(doc?.working_days) && doc.working_days.length > 0
+                ? doc.working_days
+                : (Array.isArray(selectedBookingClinic.working_days) ? selectedBookingClinic.working_days : ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس']);
 
-            if (!allowedDays.includes(dayIdx)) {
-                warnEl.textContent = 'تنبيه: هذا اليوم خارج أيام العمل المعتادة للطبيب، يمكنك اختيار يوم آخر أو المتابعة وسيتم تأكيده مع العيادة.';
+            const daysArabic = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            const dayName = daysArabic[new Date(dateVal + 'T00:00:00').getDay()];
+
+            if (!allowedDays.includes(dayName)) {
+                warnEl.textContent = `تنبيه: يوم (${dayName}) خارج أيام العمل المعتادة للطبيب، يمكنك اختيار يوم آخر أو المتابعة وسيتم تأكيده مع العيادة.`;
                 warnEl.classList.remove('hidden');
             } else {
                 warnEl.classList.add('hidden');
@@ -2077,23 +2121,22 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             btn.disabled = true;
 
             try {
-                const docId = document.getElementById('book-doctor-select').value;
-                const doc = (selectedBookingClinic.doctors || []).find(d => d.id === docId);
-                const doctorName = doc ? doc.name : selectedBookingClinic.name;
-                const bookingDate = document.getElementById('book-date').value || getTodayStr();
+                const clinicTitle = getClinicTitle(selectedBookingClinic);
+                const doctorName = document.getElementById('book-doctor-select').value || clinicTitle;
+                const visitDate = document.getElementById('book-date').value || getTodayStr();
                 const patientName = document.getElementById('book-patient-name').value.trim();
                 const patientPhone = document.getElementById('book-patient-phone').value.trim();
                 const visitType = document.getElementById('book-visit-type').value;
 
-                const nextTicket = await computeNextTicketNumber(selectedBookingClinic.id, docId, bookingDate);
+                const nextTicket = await computeNextTicketNumber(selectedBookingClinic.id, doctorName, visitDate);
                 const payload = {
                     clinic_id: selectedBookingClinic.id,
-                    doctor_id: docId,
+                    clinic_name: clinicTitle,
                     doctor_name: doctorName,
                     patient_name: patientName,
                     patient_phone: patientPhone,
                     visit_type: visitType,
-                    booking_date: bookingDate,
+                    visit_date: visitDate,
                     ticket_number: nextTicket,
                     status: 'waiting'
                 };
@@ -2146,13 +2189,14 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                 myItem = itemData;
 
                 if (myItem) {
+                    const itemDate = myItem.visit_date || myItem.booking_date;
                     let q = supabaseClient
                         .from('queue_items')
                         .select('*')
                         .eq('clinic_id', myItem.clinic_id)
-                        .eq('booking_date', myItem.booking_date)
+                        .eq('visit_date', itemDate)
                         .order('ticket_number', { ascending: true });
-                    if (myItem.doctor_id) q = q.eq('doctor_id', myItem.doctor_id);
+                    if (myItem.doctor_name) q = q.eq('doctor_name', myItem.doctor_name);
                     const { data: listData } = await q;
                     sameDayItems = listData || [];
                 }
@@ -2160,8 +2204,9 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                 const db = getLocalDB();
                 myItem = (db.queue_items || []).find(i => i.id === activeTrackerBookingId);
                 if (myItem) {
+                    const itemDate = myItem.visit_date || myItem.booking_date;
                     sameDayItems = (db.queue_items || [])
-                        .filter(i => i.clinic_id === myItem.clinic_id && i.booking_date === myItem.booking_date && (!myItem.doctor_id || i.doctor_id === myItem.doctor_id))
+                        .filter(i => i.clinic_id === myItem.clinic_id && (i.visit_date || i.booking_date) === itemDate && (!myItem.doctor_name || i.doctor_name === myItem.doctor_name))
                         .sort((a, b) => a.ticket_number - b.ticket_number);
                 }
             }
@@ -2169,11 +2214,14 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             if (!myItem) return;
 
             const clinicObj = directoryClinics.find(c => c.id === myItem.clinic_id);
-            document.getElementById('tracker-clinic-name').textContent = clinicObj ? clinicObj.name : 'العيادة';
-            document.getElementById('tracker-doctor-name').textContent = myItem.doctor_name || '';
-            document.getElementById('tracker-date-label').textContent = `${formatArabicDate(myItem.booking_date)} • ${myItem.visit_type || ''}`;
+            const clinicTitle = myItem.clinic_name || (clinicObj ? getClinicTitle(clinicObj) : 'العيادة');
+            const itemDate = myItem.visit_date || myItem.booking_date;
+
+            document.getElementById('tracker-clinic-name').textContent = clinicTitle;
+            document.getElementById('tracker-doctor-name').textContent = myItem.doctor_name || clinicTitle;
+            document.getElementById('tracker-date-label').textContent = `${formatDateAr(itemDate)} • ${myItem.visit_type || 'كشف جديد'}`;
             document.getElementById('tracker-my-ticket').textContent = `#${myItem.ticket_number}`;
-            document.getElementById('tracker-patient-name').textContent = myItem.patient_name;
+            document.getElementById('tracker-patient-name').textContent = myItem.patient_name || 'مريض';
 
             const statusBadge = document.getElementById('tracker-status-badge');
             const cancelBox = document.getElementById('tracker-cancel-box');
@@ -2248,6 +2296,9 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
 
             list.innerHTML = bookings.map(b => {
                 const clinic = directoryClinics.find(c => c.id === b.clinic_id);
+                const clinicTitle = b.clinic_name || (clinic ? getClinicTitle(clinic) : 'عيادة طبية');
+                const docLabel = b.doctor_name || (clinic ? clinic.specialty : '');
+                const dateLabel = b.visit_date || b.booking_date || '';
                 const isWaiting = b.status === 'waiting';
                 const statusLabel = b.status === 'cancelled' ? 'ملغى' : (b.status === 'completed' ? 'مكتمل' : (b.status === 'in_progress' ? 'بالداخل' : 'في الانتظار'));
                 const statusColor = b.status === 'cancelled' ? 'bg-rose-100 text-rose-700' : (b.status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800');
@@ -2256,8 +2307,8 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                 <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <div class="min-w-0">
-                            <p class="text-xs font-black text-slate-900 truncate">${clinic ? clinic.name : 'عيادة'} — تذكرة #${b.ticket_number}</p>
-                            <p class="text-[11px] text-slate-500 font-semibold">${b.doctor_name || ''} • ${b.booking_date}</p>
+                            <p class="text-xs font-black text-slate-900 truncate">${clinicTitle} — تذكرة #${b.ticket_number}</p>
+                            <p class="text-[11px] text-slate-500 font-semibold truncate">${docLabel ? docLabel + ' • ' : ''}${dateLabel}</p>
                         </div>
                         <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${statusColor}">${statusLabel}</span>
                     </div>
@@ -2275,11 +2326,11 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
         }
 
         // ============================================================
-        // 10. إدارة أطباء المركز الطبي (Multi-Doctor Management)
+        // 10. إدارة أطباء المركز الطبي (`doctors_list`)
         // ============================================================
         function renderDoctorsList() {
             const container = document.getElementById('dash-doctors-list');
-            const doctors = Array.isArray(currentClinic.doctors) ? currentClinic.doctors : [];
+            const doctors = getClinicDoctors(currentClinic);
 
             if (doctors.length === 0) {
                 container.innerHTML = `<div class="bg-white rounded-3xl p-6 text-center text-xs text-slate-400 font-bold">لا يوجد أطباء مضافون بعد</div>`;
@@ -2290,9 +2341,9 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                 <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex items-center justify-between gap-3">
                     <div class="space-y-1 min-w-0">
                         <h3 class="text-sm font-black text-slate-900 truncate">${doc.name}</h3>
-                        <p class="text-xs text-brand-700 font-bold">${doc.specialty || currentClinic.specialty}</p>
+                        <p class="text-xs text-brand-700 font-bold">${doc.specialty || currentClinic.specialty || ''}</p>
                         <p class="text-[11px] text-slate-500 font-semibold">
-                            الكشف: ${doc.fee || 200} ج.م • المواعيد: ${formatTime(doc.work_start)} - ${formatTime(doc.work_end)}
+                            الكشف: ${doc.fee || 200} ج.م • المواعيد: ${doc.working_hours || '04:00 م - 10:00 م'}
                         </p>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
@@ -2313,17 +2364,16 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             document.getElementById('doc-edit-id').value = editId || '';
             const title = document.getElementById('doctor-modal-title');
             if (editId) {
-                const doc = (currentClinic.doctors || []).find(d => d.id === editId);
+                const doc = getClinicDoctors(currentClinic).find(d => d.id === editId);
                 if (doc) {
                     title.textContent = 'تعديل بيانات الطبيب';
                     document.getElementById('doc-name').value = doc.name;
                     document.getElementById('doc-specialty').value = doc.specialty || '';
                     document.getElementById('doc-fee').value = doc.fee || 200;
-                    document.getElementById('doc-start').value = doc.work_start || '16:00';
-                    document.getElementById('doc-end').value = doc.work_end || '22:00';
+                    document.getElementById('doc-hours').value = doc.working_hours || '04:00 م - 10:00 م';
                     const days = doc.working_days || [];
                     document.querySelectorAll('#doc-days-checkboxes input[type="checkbox"]').forEach(cb => {
-                        cb.checked = days.includes(Number(cb.value));
+                        cb.checked = days.includes(cb.value);
                     });
                 }
             } else {
@@ -2331,6 +2381,7 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                 document.getElementById('doc-name').value = '';
                 document.getElementById('doc-specialty').value = currentClinic.specialty || '';
                 document.getElementById('doc-fee').value = 200;
+                document.getElementById('doc-hours').value = currentClinic.working_hours || '04:00 م - 10:00 م';
             }
             document.getElementById('doctor-modal').classList.remove('hidden');
         }
@@ -2342,18 +2393,17 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
         async function saveDoctorForm(e) {
             e.preventDefault();
             const editId = document.getElementById('doc-edit-id').value;
-            const days = Array.from(document.querySelectorAll('#doc-days-checkboxes input:checked')).map(cb => Number(cb.value));
+            const days = Array.from(document.querySelectorAll('#doc-days-checkboxes input:checked')).map(cb => cb.value);
             const docPayload = {
                 id: editId || ('doc-' + Date.now()),
                 name: document.getElementById('doc-name').value.trim(),
                 specialty: document.getElementById('doc-specialty').value.trim(),
                 fee: Number(document.getElementById('doc-fee').value) || 200,
-                work_start: document.getElementById('doc-start').value,
-                work_end: document.getElementById('doc-end').value,
+                working_hours: document.getElementById('doc-hours').value.trim(),
                 working_days: days
             };
 
-            let updatedDoctors = Array.isArray(currentClinic.doctors) ? [...currentClinic.doctors] : [];
+            let updatedDoctors = [...getClinicDoctors(currentClinic)];
             if (editId) {
                 const idx = updatedDoctors.findIndex(d => d.id === editId);
                 if (idx !== -1) updatedDoctors[idx] = docPayload;
@@ -2361,7 +2411,7 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                 updatedDoctors.push(docPayload);
             }
 
-            await persistClinicPatch({ doctors: updatedDoctors });
+            await persistClinicPatch({ doctors_list: updatedDoctors });
             closeDoctorModal();
             renderDoctorsList();
             populateClinicDoctorSelectors();
@@ -2369,8 +2419,8 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
         }
 
         async function deleteDoctor(docId) {
-            const updatedDoctors = (currentClinic.doctors || []).filter(d => d.id !== docId);
-            await persistClinicPatch({ doctors: updatedDoctors });
+            const updatedDoctors = getClinicDoctors(currentClinic).filter(d => d.id !== docId);
+            await persistClinicPatch({ doctors_list: updatedDoctors });
             renderDoctorsList();
             populateClinicDoctorSelectors();
             showToast('تم حذف الطبيب من المركز');
@@ -2400,9 +2450,11 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
 
         function renderPatientsList() {
             const q = (document.getElementById('patients-search-input')?.value || '').trim().toLowerCase();
-            const filtered = clinicPatients.filter(p =>
-                !q || (p.name || '').toLowerCase().includes(q) || (p.phone || '').includes(q)
-            );
+            const filtered = clinicPatients.filter(p => {
+                const pName = (p.full_name || p.name || '').toLowerCase();
+                const pPhone = p.phone || '';
+                return !q || pName.includes(q) || pPhone.includes(q);
+            });
             const container = document.getElementById('dash-patients-list');
             if (filtered.length === 0) {
                 container.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-xs text-slate-400 font-bold border border-slate-200/80">لا توجد ملفات مرضى مسجلة بعد</div>`;
@@ -2410,13 +2462,17 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             }
 
             container.innerHTML = filtered.map(p => {
-                const remSessions = Math.max(0, (p.sessions_total || 0) - (p.sessions_done || 0));
+                const pName = p.full_name || p.name || 'مريض';
+                const totalSess = p.total_sessions ?? p.sessions_total ?? 0;
+                const doneSess = p.completed_sessions ?? p.sessions_done ?? 0;
+                const remSessions = Math.max(0, totalSess - doneSess);
                 const remAmount = Math.max(0, (p.total_amount || 0) - (p.paid_amount || 0));
+
                 return `
                 <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs space-y-2.5">
                     <div class="flex items-start justify-between">
                         <div>
-                            <h4 class="text-sm font-black text-slate-900">${p.name}</h4>
+                            <h4 class="text-sm font-black text-slate-900">${pName}</h4>
                             <p class="text-[11px] text-slate-500 font-semibold">${p.phone || ''} ${p.notes ? '• ' + p.notes : ''}</p>
                         </div>
                         <button type="button" onclick="incrementPatientSession('${p.id}')" class="bg-brand-50 hover:bg-brand-100 text-brand-800 text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl">
@@ -2424,7 +2480,7 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                         </button>
                     </div>
                     <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl text-[11px] font-bold">
-                        <div>الجلسات: <span class="text-brand-700">${p.sessions_done}/${p.sessions_total}</span> (متبقي ${remSessions})</div>
+                        <div>الجلسات: <span class="text-brand-700">${doneSess}/${totalSess}</span> (متبقي ${remSessions})</div>
                         <div>المتبقي مالياً: <span class="${remAmount > 0 ? 'text-rose-600' : 'text-emerald-600'}">${remAmount} ج.م</span></div>
                     </div>
                 </div>`;
@@ -2443,10 +2499,10 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             e.preventDefault();
             const payload = {
                 clinic_id: currentClinic.id,
-                name: document.getElementById('prec-name').value.trim(),
+                full_name: document.getElementById('prec-name').value.trim(),
                 phone: document.getElementById('prec-phone').value.trim(),
-                sessions_total: Number(document.getElementById('prec-sessions-total').value) || 1,
-                sessions_done: Number(document.getElementById('prec-sessions-done').value) || 0,
+                total_sessions: Number(document.getElementById('prec-sessions-total').value) || 1,
+                completed_sessions: Number(document.getElementById('prec-sessions-done').value) || 0,
                 total_amount: Number(document.getElementById('prec-total-amount').value) || 0,
                 paid_amount: Number(document.getElementById('prec-paid-amount').value) || 0,
                 notes: document.getElementById('prec-notes').value.trim()
@@ -2473,14 +2529,16 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
         async function incrementPatientSession(patientId) {
             const p = clinicPatients.find(item => item.id === patientId);
             if (!p) return;
-            const nextDone = Math.min(p.sessions_total || 99, (p.sessions_done || 0) + 1);
+            const totalSess = p.total_sessions ?? p.sessions_total ?? 99;
+            const doneSess = p.completed_sessions ?? p.sessions_done ?? 0;
+            const nextDone = Math.min(totalSess, doneSess + 1);
 
             if (isCloudConnected && supabaseClient) {
-                await supabaseClient.from('patients').update({ sessions_done: nextDone }).eq('id', patientId);
+                await supabaseClient.from('patients').update({ completed_sessions: nextDone }).eq('id', patientId);
             } else {
                 const db = getLocalDB();
                 const idx = db.patients.findIndex(item => item.id === patientId);
-                if (idx !== -1) db.patients[idx].sessions_done = nextDone;
+                if (idx !== -1) db.patients[idx].completed_sessions = nextDone;
                 saveLocalDB(db);
             }
             showToast('تم تسجيل الجلسة بنجاح');
@@ -2514,6 +2572,7 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
             }
             container.innerHTML = clinicPhotos.map(ph => {
                 const patient = clinicPatients.find(p => p.id === ph.patient_id);
+                const pName = patient ? (patient.full_name || patient.name) : 'مريض';
                 return `
                 <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
                     <div class="relative h-44 bg-slate-100">
@@ -2523,8 +2582,8 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                         </span>
                     </div>
                     <div class="p-3">
-                        <p class="text-xs font-black text-slate-900">${patient ? patient.name : 'مريض'}</p>
-                        <p class="text-[11px] text-slate-500">${ph.caption || ''}</p>
+                        <p class="text-xs font-black text-slate-900">${pName}</p>
+                        <p class="text-[11px] text-slate-500">${ph.notes || ph.caption || ''}</p>
                     </div>
                 </div>`;
             }).join('');
@@ -2533,7 +2592,7 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
         function openPhotoModal() {
             const sel = document.getElementById('photo-patient-select');
             sel.innerHTML = clinicPatients.length > 0
-                ? clinicPatients.map(p => `<option value="${p.id}">${p.name}</option>`).join('')
+                ? clinicPatients.map(p => `<option value="${p.id}">${p.full_name || p.name}</option>`).join('')
                 : `<option value="">مريض عام</option>`;
             document.getElementById('photo-modal').classList.remove('hidden');
         }
@@ -2549,7 +2608,7 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
                 patient_id: document.getElementById('photo-patient-select').value || null,
                 photo_type: document.getElementById('photo-type').value,
                 photo_url: document.getElementById('photo-url').value.trim(),
-                caption: document.getElementById('photo-caption').value.trim()
+                notes: document.getElementById('photo-caption').value.trim()
             };
 
             if (isCloudConnected && supabaseClient) {
@@ -2571,38 +2630,40 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
         }
 
         // ============================================================
-        // 12. الإعدادات وباقات الاشتراك (Basic 150 / Pro 350)
+        // 12. الإعدادات وباقات الاشتراك (`plan_tier`: basic 150 / pro 350)
         // ============================================================
         function populateSettingsFields() {
             if (!currentClinic) return;
-            document.getElementById('set-clinic-name').value = currentClinic.name || '';
+            document.getElementById('set-clinic-name').value = getClinicTitle(currentClinic);
             document.getElementById('set-specialty').value = currentClinic.specialty || '';
-            document.getElementById('set-phone').value = currentClinic.phone || '';
+            document.getElementById('set-phone').value = getClinicPhone(currentClinic);
             document.getElementById('set-instapay').value = currentClinic.instapay_link || '';
-            document.getElementById('set-work-start').value = currentClinic.work_start || '16:00';
-            document.getElementById('set-work-end').value = currentClinic.work_end || '22:00';
+            document.getElementById('set-country').value = currentClinic.country || 'EG';
+            document.getElementById('set-city').value = currentClinic.city || '';
+            document.getElementById('set-working-hours').value = currentClinic.working_hours || '04:00 م - 10:00 م';
         }
 
         async function saveClinicSettings(e) {
             e.preventDefault();
             const patch = {
-                name: document.getElementById('set-clinic-name').value.trim(),
+                clinic_name: document.getElementById('set-clinic-name').value.trim(),
                 specialty: document.getElementById('set-specialty').value.trim(),
-                phone: document.getElementById('set-phone').value.trim(),
+                whatsapp_phone: document.getElementById('set-phone').value.trim(),
                 instapay_link: document.getElementById('set-instapay').value.trim(),
-                work_start: document.getElementById('set-work-start').value,
-                work_end: document.getElementById('set-work-end').value
+                country: document.getElementById('set-country').value,
+                city: document.getElementById('set-city').value.trim(),
+                working_hours: document.getElementById('set-working-hours').value.trim()
             };
             await persistClinicPatch(patch);
-            document.getElementById('dash-clinic-name').textContent = currentClinic.name;
+            document.getElementById('dash-clinic-name').textContent = getClinicTitle(currentClinic);
             showToast('تم حفظ إعدادات العيادة بنجاح');
         }
 
-        async function selectClinicPlan(planName) {
-            await persistClinicPatch({ plan: planName });
+        async function selectClinicPlan(planTier) {
+            await persistClinicPatch({ plan_tier: planTier });
             await openClinicDashboard();
             switchDashboardTab('settings');
-            showToast(planName === 'pro' ? 'تم تفعيل الباقة المتكاملة Pro (350 ج.م/شهر)' : 'تم تفعيل الباقة الأساسية (150 ج.م/شهر)');
+            showToast(planTier === 'pro' ? 'تم تفعيل الباقة المتكاملة Pro (350 ج.م/شهر)' : 'تم تفعيل الباقة الأساسية (150 ج.م/شهر)');
         }
 
         async function persistClinicPatch(patch) {
@@ -2636,13 +2697,8 @@ CREATE POLICY "Allow queue_items all" ON public.queue_items FOR ALL USING (true)
 
         function copyClinicShareLink() {
             if (!currentClinic) return;
-            const shareUrl = `${window.location.origin}${window.location.pathname}?clinic=${currentClinic.slug}`;
+            const shareUrl = `${window.location.origin}${window.location.pathname}?clinic=${getClinicSlug(currentClinic)}`;
             copyToClipboard(shareUrl, 'تم نسخ رابط الحجز الذاتي للمرضى!');
-        }
-
-        function copySqlSchema() {
-            const sqlText = document.getElementById('sql-schema-code').textContent;
-            copyToClipboard(sqlText, 'تم نسخ كود SQL بنجاح!');
         }
 
         function copyToClipboard(text, successMsg) {
