@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#0f766e">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="description" content="عيادتي برو - إدارة طابور الانتظار المباشر، الحجز الذاتي للمرضى، متابعة الجلسات والأقساط">
-    <title>عيادتي برو | إدارة العيادات والحجز المباشر</title>
+    <meta name="description" content="عيادتي برو - إدارة العيادات والمراكز الطبية متعددة الأطباء، طابور الانتظار الحي، الحجز الذاتي، الجلسات والأقساط">
+    <title>عيادتي برو | إدارة العيادات والمراكز الطبية</title>
 
     <!-- خط Cairo العربي -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,7 +27,7 @@
     <script>
         (function injectManifest() {
             const manifestObj = {
-                name: "عيادتي برو - إدارة العيادات والحجز المباشر",
+                name: "عيادتي برو - إدارة العيادات والمراكز الطبية",
                 short_name: "عيادتي برو",
                 start_url: "./",
                 display: "standalone",
@@ -184,6 +184,7 @@
         <option value="مسالك بولية">
         <option value="نفسية وعصبية">
         <option value="تغذية علاجية وسمنة">
+        <option value="مركز طبي متعدد التخصصات">
     </datalist>
 
     <!-- شاشة التحميل الأولية -->
@@ -193,7 +194,7 @@
     </div>
 
     <!-- ============================================================
-         1. شاشة البداية المزدوجة (بوابة المريض الذكية + بوابة العيادات)
+         1. شاشة البداية المزدوجة (بوابة المريض الذكية + بوابة العيادات والمراكز)
          ============================================================ -->
     <div id="landing-screen" class="hidden min-h-screen flex flex-col justify-between py-5 px-4 max-w-lg mx-auto">
         <div class="space-y-4">
@@ -203,7 +204,7 @@
                     <i data-lucide="stethoscope" class="w-7 h-7"></i>
                 </div>
                 <h1 class="text-2xl font-black text-slate-900">عيادتي برو</h1>
-                <p class="text-xs text-slate-500 font-semibold">عيادتك بدون انتظار • حجز ذاتي ومتابعة طابور مباشرة</p>
+                <p class="text-xs text-slate-500 font-semibold">عيادتك بدون انتظار • إدارة المراكز الطبية والحجز الذاتي</p>
             </div>
 
             <!-- أزرار التبديل الرئيسية -->
@@ -219,10 +220,10 @@
             </div>
 
             <!-- ====================================================
-                 قسم أ: بوابة المريض (نظام مستوحى من Dr Waiting + حجز ذكي)
+                 قسم أ: بوابة المريض
                  ==================================================== -->
             <div id="role-panel-patient" class="space-y-4">
-                <!-- شريط تسجيل الدخول السريع برقم الهاتف فقط للمريض -->
+                <!-- تسجيل الدخول السريع برقم الهاتف فقط -->
                 <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-4 space-y-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
@@ -246,7 +247,7 @@
                         </button>
                     </form>
 
-                    <!-- لوحة حجوزات المريض (النشطة / القادمة / السابقة) + بطاقة الحجز السريع -->
+                    <!-- لوحة حجوزات المريض + بطاقة الحجز السريع -->
                     <div id="patient-bookings-hub" class="hidden space-y-3 pt-1">
                         <!-- بطاقة حجز سريع مرة أخرى -->
                         <div id="quick-rebook-card" class="hidden bg-gradient-to-l from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-2">
@@ -263,7 +264,7 @@
                         <!-- تبويبات حجوزات المريض -->
                         <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl text-[11px] font-extrabold">
                             <button type="button" onclick="switchPatientHistoryTab('active')" id="ptab-active" class="py-2 rounded-lg bg-white text-brand-700 shadow-sm">الحجوزات النشطة</button>
-                            <button type="button" onclick="switchPatientHistoryTab('upcoming')" id="ptab-upcoming" class="py-2 rounded-lg text-slate-500">القادمة</button>
+                            <button type="button" onclick="switchPatientHistoryTab('upcoming')" id="ptab-upcoming" class="py-2 rounded-lg text-slate-500">الحجوزات القادمة</button>
                             <button type="button" onclick="switchPatientHistoryTab('past')" id="ptab-past" class="py-2 rounded-lg text-slate-500">الزيارات السابقة</button>
                         </div>
 
@@ -271,12 +272,12 @@
                     </div>
                 </div>
 
-                <!-- دليل البحث عن العيادات والأطباء حسب الدولة والمدينة والتخصص -->
+                <!-- دليل البحث عن العيادات والمراكز الطبية -->
                 <div class="bg-white rounded-3xl border border-slate-200/90 shadow-lg p-4 space-y-3">
                     <div class="flex items-center justify-between">
                         <h2 class="text-sm font-black text-slate-900 flex items-center gap-1.5">
                             <i data-lucide="search" class="w-4 h-4 text-brand-700"></i>
-                            <span>ابحث عن طبيب أو عيادة واحجز</span>
+                            <span>ابحث عن طبيب أو مركز طبي واحجز</span>
                         </h2>
                         <span id="clinics-count-badge" class="text-[11px] bg-brand-50 text-brand-700 font-extrabold px-2.5 py-0.5 rounded-full">0 عيادة</span>
                     </div>
@@ -292,7 +293,10 @@
                                 <option value="الإمارات">🇦🇪 الإمارات</option>
                                 <option value="الكويت">🇰🇼 الكويت</option>
                                 <option value="قطر">🇶🇦 قطر</option>
+                                <option value="البحرين">🇧🇭 البحرين</option>
+                                <option value="عُمان">🇴🇲 عُمان</option>
                                 <option value="الأردن">🇯🇴 الأردن</option>
+                                <option value="العراق">🇮🇶 العراق</option>
                                 <option value="أخرى">🌐 دول أخرى</option>
                             </select>
                         </div>
@@ -302,13 +306,11 @@
                         </div>
                     </div>
 
-                    <!-- بحث بالاسم أو التخصص أو كود العيادة -->
+                    <!-- بحث بالاسم أو الطبيب أو التخصص أو كود العيادة -->
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-2.5"></i>
-                        <input type="text" id="filter-clinic-search" oninput="filterPublicClinics()" placeholder="ابحث باسم الطبيب، التخصص، الهاتف، أو كود العيادة..." class="w-full pr-9 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-brand-600 focus:bg-white">
+                        <input type="text" id="filter-clinic-search" oninput="filterPublicClinics()" placeholder="ابحث باسم المركز، الطبيب، التخصص، أو كود العيادة..." class="w-full pr-9 pl-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-brand-600 focus:bg-white">
                     </div>
-
-                    <div id="patient-search-alert" class="hidden p-3 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200"></div>
 
                     <!-- قائمة العيادات المطابقة -->
                     <div id="public-clinics-directory" class="space-y-2.5 max-h-[360px] overflow-y-auto pt-1">
@@ -318,7 +320,7 @@
             </div>
 
             <!-- ====================================================
-                 قسم ب: دخول العيادات والأطباء (تسجيل الدخول / إنشاء عيادة)
+                 قسم ب: دخول العيادات والمراكز الطبية
                  ==================================================== -->
             <div id="role-panel-clinic" class="hidden bg-white rounded-3xl border border-slate-200/90 shadow-xl p-5 space-y-4">
                 <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl">
@@ -326,7 +328,7 @@
                         تسجيل الدخول
                     </button>
                     <button type="button" onclick="switchAuthTab('register')" id="btn-auth-register" class="py-2.5 rounded-xl text-xs font-extrabold text-slate-500 hover:text-slate-700 transition">
-                        تسجيل عيادة جديدة
+                        تسجيل عيادة / مركز جديد
                     </button>
                 </div>
 
@@ -348,16 +350,16 @@
                     </button>
                 </form>
 
-                <!-- نموذج إنشاء عيادة جديدة (دولة + مدينة + تخصص حر) -->
+                <!-- نموذج إنشاء عيادة أو مركز طبي جديد -->
                 <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">اسم العيادة / الطبيب *</label>
-                            <input type="text" id="reg-clinic-name" oninput="autoGenerateSlug(this.value)" required placeholder="مثال: عيادة د. أحمد كمال" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-600">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">اسم العيادة / المركز الطبي *</label>
+                            <input type="text" id="reg-clinic-name" oninput="autoGenerateSlug(this.value)" required placeholder="مثال: مركز النور الطبي" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-600">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">التخصص الطبي (اكتب تخصصك) *</label>
-                            <input type="text" id="reg-specialty" list="specialties-datalist" required placeholder="اكتب تخصص العيادة بحرية..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:border-brand-600">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">التخصص العام (اكتب بحرية) *</label>
+                            <input type="text" id="reg-specialty" list="specialties-datalist" required placeholder="أسنان، جلدية، مركز متعدد..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:border-brand-600">
                         </div>
                     </div>
 
@@ -370,7 +372,10 @@
                                 <option value="الإمارات">🇦🇪 الإمارات</option>
                                 <option value="الكويت">🇰🇼 الكويت</option>
                                 <option value="قطر">🇶🇦 قطر</option>
+                                <option value="البحرين">🇧🇭 البحرين</option>
+                                <option value="عُمان">🇴🇲 عُمان</option>
                                 <option value="الأردن">🇯🇴 الأردن</option>
+                                <option value="العراق">🇮🇶 العراق</option>
                                 <option value="أخرى">🌐 دولة أخرى</option>
                             </select>
                         </div>
@@ -382,18 +387,18 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">رقم تليفون / واتساب العيادة *</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">رقم تليفون / واتساب *</label>
                             <input type="tel" id="reg-whatsapp" required placeholder="010xxxxxxxx" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left focus:outline-none focus:border-brand-600" dir="ltr">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">كود العيادة القصير (إنجليزي) *</label>
-                            <input type="text" id="reg-slug" required pattern="[a-z0-9\-]+" placeholder="dr-ahmed" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left font-mono focus:outline-none focus:border-brand-600" dir="ltr">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">كود العيادة الفريد (تلقائي) *</label>
+                            <input type="text" id="reg-slug" required pattern="[a-z0-9\-]+" placeholder="clinic-a8k92" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left font-mono focus:outline-none focus:border-brand-600" dir="ltr">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">رابط الدفع InstaPay أو المحفظة (اختياري)</label>
-                        <input type="text" id="reg-instapay" placeholder="https://ipn.eg/S/yourname/instapay" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left focus:outline-none focus:border-brand-600" dir="ltr">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم الطبيب الأساسي (يمكنك إضافة المزيد لاحقاً) *</label>
+                        <input type="text" id="reg-first-doctor" required placeholder="مثال: د. محمد عبد الرحمن" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-600">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -408,18 +413,18 @@
                     </div>
 
                     <button type="submit" id="reg-submit-btn" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-md shadow-brand-700/20 flex items-center justify-center gap-2 transition active:scale-95">
-                        <span>إنشاء حساب العيادة</span>
+                        <span>إنشاء حساب العيادة / المركز</span>
                         <i data-lucide="sparkles" class="w-4 h-4"></i>
                     </button>
                 </form>
             </div>
         </div>
 
-        <p class="text-center text-[11px] text-slate-400 font-semibold pt-5">عيادتي برو • نظام إدارة العيادات والحجز الذاتي</p>
+        <p class="text-center text-[11px] text-slate-400 font-semibold pt-5">عيادتي برو • نظام إدارة العيادات والمراكز الطبية</p>
     </div>
 
     <!-- ============================================================
-         2. شاشة بروفايل العيادة والحجز الذاتي للمريض (مستوحاة من Dr Waiting)
+         2. شاشة بروفايل العيادة / المركز والحجز الذاتي للمريض
          ============================================================ -->
     <div id="clinic-profile-screen" class="hidden min-h-screen bg-slate-100 pb-24 max-w-lg mx-auto">
         <!-- ترويسة العيادة -->
@@ -433,7 +438,10 @@
             </div>
 
             <div class="pt-1">
-                <span id="prof-specialty" class="inline-block bg-emerald-400/20 text-emerald-100 border border-emerald-300/30 text-xs font-extrabold px-3 py-0.5 rounded-full mb-1.5"></span>
+                <div class="flex items-center gap-1.5 flex-wrap mb-1.5">
+                    <span id="prof-specialty" class="inline-block bg-emerald-400/20 text-emerald-100 border border-emerald-300/30 text-xs font-extrabold px-3 py-0.5 rounded-full"></span>
+                    <span id="prof-doctors-count-pill" class="hidden bg-amber-400/20 text-amber-100 border border-amber-300/30 text-xs font-extrabold px-2.5 py-0.5 rounded-full"></span>
+                </div>
                 <h1 id="prof-clinic-name" class="text-2xl font-black"></h1>
                 <p id="prof-address" class="text-xs text-brand-100 mt-1 flex items-center gap-1">
                     <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
@@ -443,7 +451,20 @@
         </div>
 
         <div class="px-4 -mt-4 space-y-3.5">
-            <!-- بطاقة معلومات الانتظار المباشرة -->
+            <!-- قائمة اختيار الطبيب داخل العيادة أو المركز الطبي -->
+            <div id="prof-doctor-selector-card" class="bg-white rounded-3xl border border-slate-200/90 shadow-md p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                    <label for="prof-selected-doctor" class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                        <i data-lucide="user-check" class="w-4 h-4 text-brand-700"></i>
+                        <span>اختر الطبيب المعالج</span>
+                    </label>
+                    <span id="prof-doctor-fee-badge" class="text-[11px] bg-emerald-50 text-emerald-700 font-extrabold px-2.5 py-0.5 rounded-lg"></span>
+                </div>
+                <select id="prof-selected-doctor" onchange="onPatientSelectDoctor()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-extrabold text-slate-900 focus:outline-none focus:border-brand-600"></select>
+                <p id="prof-doctor-subspecialty" class="text-[11px] text-slate-500 font-semibold"></p>
+            </div>
+
+            <!-- بطاقة معلومات الانتظار المباشرة للطبيب المختار -->
             <div class="bg-white rounded-3xl border border-slate-200/90 shadow-md p-4">
                 <div class="flex items-center justify-between mb-3">
                     <h2 class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
@@ -483,14 +504,14 @@
                 </a>
             </div>
 
-            <!-- مواعيد وأيام العمل -->
+            <!-- مواعيد وأيام عمل الطبيب المختار -->
             <div class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-2 text-xs">
                 <h3 class="font-extrabold text-slate-800 flex items-center gap-1.5">
                     <i data-lucide="clock" class="w-4 h-4 text-brand-700"></i>
                     <span>مواعيد وأيام العمل</span>
                 </h3>
                 <div class="text-slate-600 font-bold" id="prof-working-days">طوال أيام الأسبوع</div>
-                <div class="text-brand-700 font-extrabold" id="prof-working-hours">مواعيد العمل المسائية والصباحية</div>
+                <div class="text-brand-700 font-extrabold" id="prof-working-hours">مواعيد العمل</div>
             </div>
 
             <!-- نموذج الحجز المباشر مع اختيار نوع الزيارة -->
@@ -500,16 +521,19 @@
                     <span id="prof-target-date-badge" class="text-[11px] bg-brand-50 text-brand-800 font-extrabold px-2.5 py-1 rounded-xl">اليوم</span>
                 </div>
 
-                <!-- تنبيه إذا كان اليوم إجازة مع اقتراح أقرب موعد متاح -->
-                <div id="prof-closed-day-box" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 space-y-2">
+                <!-- تنبيه ذكي إذا كان اليوم إجازة مع اقتراح أقرب موعد متاح -->
+                <div id="prof-closed-day-box" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 space-y-2.5">
                     <div class="flex items-center gap-1.5 text-amber-900 font-extrabold text-xs">
                         <i data-lucide="calendar-off" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                        <span>العيادة مغلقة اليوم حسب جدول العمل</span>
+                        <span>الطبيب غير متاح اليوم حسب جدول العمل</span>
                     </div>
                     <p id="prof-nearest-date-text" class="text-xs text-amber-800 font-bold"></p>
+                    <button type="button" onclick="focusBookingFormForNearestDate()" class="w-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold py-2 rounded-xl shadow-sm transition">
+                        احجز في هذا الموعد المتاح ↓
+                    </button>
                 </div>
 
-                <form onsubmit="submitSmartPatientBooking(event)" class="space-y-3">
+                <form id="prof-booking-form" onsubmit="submitSmartPatientBooking(event)" class="space-y-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">نوع الزيارة *</label>
                         <div class="grid grid-cols-3 gap-2">
@@ -580,7 +604,7 @@
     </div>
 
     <!-- ============================================================
-         4. لوحة تحكم العيادة الرئيسية (3 شاشات + الإعدادات المتكاملة)
+         4. لوحة تحكم العيادة / المركز الطبي (3 شاشات + إدارة الأطباء والإعدادات)
          ============================================================ -->
     <div id="dashboard-screen" class="hidden pb-24">
         <!-- الشريط العلوي -->
@@ -591,9 +615,12 @@
                         <i data-lucide="activity" class="w-5 h-5"></i>
                     </div>
                     <div class="min-w-0">
-                        <h1 id="header-clinic-name" class="font-extrabold text-base text-slate-900 truncate">عيادتي برو</h1>
+                        <div class="flex items-center gap-1.5">
+                            <h1 id="header-clinic-name" class="font-extrabold text-base text-slate-900 truncate">عيادتي برو</h1>
+                            <span id="header-plan-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">الباقة الأساسية</span>
+                        </div>
                         <div class="flex items-center gap-1.5 text-[11px] text-slate-500 font-semibold">
-                            <span id="header-specialty" class="bg-brand-50 text-brand-700 px-2 py-0.5 rounded-md font-bold truncate max-w-[120px]">تخصص</span>
+                            <span id="header-specialty" class="bg-brand-50 text-brand-700 px-2 py-0.5 rounded-md font-bold truncate max-w-[130px]">تخصص</span>
                             <span class="font-mono text-slate-600 font-bold" id="header-slug-badge"></span>
                         </div>
                     </div>
@@ -602,9 +629,13 @@
                 <div class="flex items-center gap-1.5 shrink-0">
                     <button onclick="copySelfBookingLink()" title="نسخ رابط الحجز للمرضى" class="bg-brand-50 hover:bg-brand-100 text-brand-800 px-2.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1 transition active:scale-95">
                         <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-                        <span>رابط الحجز</span>
+                        <span class="hidden sm:inline">رابط الحجز</span>
                     </button>
-                    <button onclick="openClinicSettings()" title="إعدادات العيادة" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition">
+                    <button onclick="openClinicSettings('doctors')" title="أطباء المركز والإعدادات" class="bg-slate-900 hover:bg-slate-800 text-white px-2.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1 transition">
+                        <i data-lucide="stethoscope" class="w-3.5 h-3.5"></i>
+                        <span>الأطباء</span>
+                    </button>
+                    <button onclick="openClinicSettings('general')" title="إعدادات العيادة" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition">
                         <i data-lucide="settings" class="w-4 h-4"></i>
                     </button>
                     <button onclick="handleLogout()" title="تسجيل الخروج" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl transition">
@@ -617,8 +648,17 @@
         <!-- محتوى الشاشات الثلاث -->
         <main class="max-w-lg mx-auto px-4 pt-4">
 
-            <!-- الشاشة 1: طابور الانتظار المباشر -->
+            <!-- الشاشة 1: طابور الانتظار الحي -->
             <section id="tab-queue" class="space-y-4">
+                <!-- شريط فلترة الطابور حسب الطبيب (يظهر تلقائياً عند وجود أكثر من طبيب في المركز) -->
+                <div id="dashboard-doctor-filter-bar" class="hidden bg-white p-3 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5 shrink-0">
+                        <i data-lucide="filter" class="w-3.5 h-3.5 text-brand-700"></i>
+                        <span>طابور الطبيب:</span>
+                    </span>
+                    <select id="dashboard-doctor-filter" onchange="renderQueue()" class="flex-1 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-extrabold text-slate-800 focus:outline-none focus:border-brand-600"></select>
+                </div>
+
                 <div class="grid grid-cols-3 gap-2.5">
                     <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
                         <div class="text-[11px] text-slate-500 font-semibold">بالانتظار</div>
@@ -637,7 +677,7 @@
                     </div>
                 </div>
 
-                <!-- إضافة مريض للطابور يدوياً مع اختيار نوع الزيارة -->
+                <!-- إضافة مريض للطابور يدوياً مع اختيار الطبيب ونوع الزيارة -->
                 <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
                     <div class="flex items-center justify-between">
                         <h2 class="font-extrabold text-slate-800 text-sm flex items-center gap-1.5">
@@ -647,10 +687,17 @@
                         <span id="next-ticket-badge" class="text-xs bg-brand-50 text-brand-700 px-2.5 py-0.5 rounded-lg font-extrabold">الدور التالي: #1</span>
                     </div>
                     <form onsubmit="addQueueItem(event)" class="space-y-2.5">
+                        <!-- اختيار الطبيب عند الإضافة اليدوية -->
+                        <div id="q-doctor-select-wrap" class="hidden">
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">الطبيب المعالج:</label>
+                            <select id="q-doctor-select" onchange="renderQueue()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-extrabold text-slate-800"></select>
+                        </div>
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <input type="text" id="q-name" required placeholder="اسم المريض" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-600 focus:bg-white">
                             <input type="tel" id="q-phone" placeholder="رقم الواتساب (اختياري)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left focus:outline-none focus:border-brand-600 focus:bg-white" dir="ltr">
                         </div>
+
                         <div class="grid grid-cols-3 gap-2">
                             <label class="cursor-pointer">
                                 <input type="radio" name="q_visit_type" value="كشف أول مرة" checked class="peer sr-only">
@@ -915,21 +962,102 @@
         </div>
     </div>
 
-    <!-- 5. نافذة إعدادات العيادة المتكاملة (الدولة + المدينة + التخصص الحر + أيام العمل + خرائط جوجل) -->
+    <!-- 5. نافذة إدارة أطباء المركز + إعدادات العيادة + الباقات -->
     <div id="modal-settings" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between">
-                <h3 class="font-extrabold text-slate-800 text-base">إعدادات العيادة ومواعيد العمل</h3>
+                <h3 class="font-extrabold text-slate-800 text-base">إدارة المركز والأطباء والإعدادات</h3>
                 <button onclick="closeModal('modal-settings')" class="p-1.5 text-slate-400 hover:bg-slate-100 rounded-xl"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <form onsubmit="saveClinicSettings(event)" class="space-y-3">
+
+            <!-- تبويبات النافذة -->
+            <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl text-[11px] font-extrabold">
+                <button type="button" onclick="switchSettingsSubTab('doctors')" id="stab-doctors" class="py-2 rounded-lg bg-white text-brand-700 shadow-sm">أطباء المركز</button>
+                <button type="button" onclick="switchSettingsSubTab('general')" id="stab-general" class="py-2 rounded-lg text-slate-500">بيانات العيادة</button>
+                <button type="button" onclick="switchSettingsSubTab('plans')" id="stab-plans" class="py-2 rounded-lg text-slate-500">الباقات والاشتراك</button>
+            </div>
+
+            <!-- التبويب الفرعي 1: إدارة أطباء المركز المتعددين -->
+            <div id="settings-panel-doctors" class="space-y-3.5">
+                <div class="bg-brand-50/70 border border-brand-200 rounded-2xl p-3 text-xs text-brand-900 font-bold">
+                    أضف أطباء المركز الطبي هنا؛ سيظهر كل طبيب للمرضى بجدول أيامه ومواعيده وسعر كشفه المستقل.
+                </div>
+
+                <!-- قائمة الأطباء المسجلين في المركز -->
+                <div id="clinic-doctors-list" class="space-y-2"></div>
+
+                <!-- نموذج إضافة / تعديل طبيب داخل المركز -->
+                <form id="form-clinic-doctor" onsubmit="saveDoctorInCenter(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 id="doc-form-title" class="text-xs font-black text-slate-800">+ إضافة طبيب جديد للمركز</h4>
+                        <button type="button" id="btn-cancel-edit-doc" onclick="resetDoctorForm()" class="hidden text-[11px] text-rose-600 font-bold underline">إلغاء التعديل</button>
+                    </div>
+                    <input type="hidden" id="doc-edit-id">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">اسم الطبيب *</label>
+                            <input type="text" id="doc-name" required placeholder="د. سارة أحمد" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">التخصص الدقيق *</label>
+                            <input type="text" id="doc-specialty" list="specialties-datalist" required placeholder="تقويم أسنان / جلدية..." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">سعر الكشف</label>
+                            <input type="text" id="doc-fee" placeholder="مثال: 300 ج.م" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">مواعيد العمل</label>
+                            <input type="text" id="doc-hours" placeholder="من 5 م إلى 9 م" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">أيام عمل هذا الطبيب:</label>
+                        <div class="grid grid-cols-4 gap-1 text-[10px] font-bold">
+                            <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border border-slate-200 cursor-pointer">
+                                <input type="checkbox" name="doc_work_day" value="6" checked class="accent-brand-700"> <span>السبت</span>
+                            </label>
+                            <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border border-slate-200 cursor-pointer">
+                                <input type="checkbox" name="doc_work_day" value="0" checked class="accent-brand-700"> <span>الأحد</span>
+                            </label>
+                            <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border border-slate-200 cursor-pointer">
+                                <input type="checkbox" name="doc_work_day" value="1" checked class="accent-brand-700"> <span>الاثنين</span>
+                            </label>
+                            <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border border-slate-200 cursor-pointer">
+                                <input type="checkbox" name="doc_work_day" value="2" checked class="accent-brand-700"> <span>الثلاثاء</span>
+                            </label>
+                            <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border border-slate-200 cursor-pointer">
+                                <input type="checkbox" name="doc_work_day" value="3" checked class="accent-brand-700"> <span>الأربعاء</span>
+                            </label>
+                            <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border border-slate-200 cursor-pointer">
+                                <input type="checkbox" name="doc_work_day" value="4" checked class="accent-brand-700"> <span>الخميس</span>
+                            </label>
+                            <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border border-slate-200 cursor-pointer">
+                                <input type="checkbox" name="doc_work_day" value="5" class="accent-brand-700"> <span>الجمعة</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-2.5 rounded-xl text-xs transition active:scale-95">
+                        حفظ بيانات الطبيب في المركز
+                    </button>
+                </form>
+            </div>
+
+            <!-- التبويب الفرعي 2: بيانات العيادة العامة -->
+            <form id="settings-panel-general" onsubmit="saveClinicSettings(event)" class="hidden space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم العيادة / الطبيب</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم العيادة / المركز</label>
                         <input type="text" id="set-name" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">التخصص الطبي (نص حر)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">التخصص العام (نص حر)</label>
                         <input type="text" id="set-specialty" list="specialties-datalist" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold">
                     </div>
                 </div>
@@ -943,7 +1071,10 @@
                             <option value="الإمارات">🇦🇪 الإمارات</option>
                             <option value="الكويت">🇰🇼 الكويت</option>
                             <option value="قطر">🇶🇦 قطر</option>
+                            <option value="البحرين">🇧🇭 البحرين</option>
+                            <option value="عُمان">🇴🇲 عُمان</option>
                             <option value="الأردن">🇯🇴 الأردن</option>
+                            <option value="العراق">🇮🇶 العراق</option>
                             <option value="أخرى">🌐 دولة أخرى</option>
                         </select>
                     </div>
@@ -969,38 +1100,6 @@
                     </div>
                 </div>
 
-                <!-- أيام العمل الأسبوعية -->
-                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/80 space-y-2">
-                    <label class="block text-xs font-extrabold text-slate-700">أيام عمل العيادة الأسبوعية:</label>
-                    <div class="grid grid-cols-4 gap-1.5 text-[11px] font-bold">
-                        <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border border-slate-200 cursor-pointer">
-                            <input type="checkbox" name="work_day" value="6" checked class="accent-brand-700"> <span>السبت</span>
-                        </label>
-                        <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border border-slate-200 cursor-pointer">
-                            <input type="checkbox" name="work_day" value="0" checked class="accent-brand-700"> <span>الأحد</span>
-                        </label>
-                        <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border border-slate-200 cursor-pointer">
-                            <input type="checkbox" name="work_day" value="1" checked class="accent-brand-700"> <span>الاثنين</span>
-                        </label>
-                        <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border border-slate-200 cursor-pointer">
-                            <input type="checkbox" name="work_day" value="2" checked class="accent-brand-700"> <span>الثلاثاء</span>
-                        </label>
-                        <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border border-slate-200 cursor-pointer">
-                            <input type="checkbox" name="work_day" value="3" checked class="accent-brand-700"> <span>الأربعاء</span>
-                        </label>
-                        <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border border-slate-200 cursor-pointer">
-                            <input type="checkbox" name="work_day" value="4" checked class="accent-brand-700"> <span>الخميس</span>
-                        </label>
-                        <label class="flex items-center gap-1 bg-white p-1.5 rounded-lg border border-slate-200 cursor-pointer">
-                            <input type="checkbox" name="work_day" value="5" class="accent-brand-700"> <span>الجمعة</span>
-                        </label>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">مواعيد العمل (نص يظهر للمريض)</label>
-                        <input type="text" id="set-working-hours" placeholder="مثال: يومياً من 4 مساءً حتى 10 مساءً" class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs">
-                    </div>
-                </div>
-
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">رابط الدفع (InstaPay Link)</label>
                     <input type="text" id="set-instapay" placeholder="https://ipn.eg/S/..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-left" dir="ltr">
@@ -1013,17 +1112,50 @@
 
                 <!-- كود SQL الاختياري لتحديث الأعمدة في Supabase بضغطة زر -->
                 <details class="bg-slate-100 rounded-xl p-2.5 text-[11px]">
-                    <summary class="font-extrabold text-slate-700 cursor-pointer">كود SQL لإضافة الأعمدة الجديدة في Supabase (اختياري)</summary>
-                    <p class="text-slate-500 mt-1 mb-1.5">التطبيق يعمل تلقائياً، ولكن لحفظ الدولة والمدينة وأيام العمل ونوع الزيارة في قاعدة البيانات شغّل هذا الكود في Supabase SQL Editor:</p>
-                    <textarea id="sql-upgrade-snippet" readonly rows="4" class="w-full p-2 bg-slate-900 text-emerald-300 font-mono text-[10px] rounded-lg" dir="ltr">ALTER TABLE clinics ADD COLUMN IF NOT EXISTS country text, ADD COLUMN IF NOT EXISTS city text, ADD COLUMN IF NOT EXISTS address text, ADD COLUMN IF NOT EXISTS maps_url text, ADD COLUMN IF NOT EXISTS working_days text, ADD COLUMN IF NOT EXISTS working_hours text;
-ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
+                    <summary class="font-extrabold text-slate-700 cursor-pointer">كود SQL الاختياري لمزامنة الأعمدة في Supabase</summary>
+                    <textarea id="sql-upgrade-snippet" readonly rows="4" class="mt-1.5 w-full p-2 bg-slate-900 text-emerald-300 font-mono text-[10px] rounded-lg" dir="ltr">ALTER TABLE clinics ADD COLUMN IF NOT EXISTS country text, ADD COLUMN IF NOT EXISTS city text, ADD COLUMN IF NOT EXISTS address text, ADD COLUMN IF NOT EXISTS maps_url text, ADD COLUMN IF NOT EXISTS doctors_json jsonb, ADD COLUMN IF NOT EXISTS subscription_tier text;
+ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text, ADD COLUMN IF NOT EXISTS doctor_id text, ADD COLUMN IF NOT EXISTS doctor_name text;</textarea>
                     <button type="button" onclick="copyTextFromEl('sql-upgrade-snippet')" class="mt-1.5 bg-slate-800 text-white px-3 py-1 rounded-lg font-bold">نسخ كود SQL</button>
                 </details>
 
                 <button type="submit" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-extrabold py-3 rounded-xl text-sm transition active:scale-95">
-                    حفظ التعديلات
+                    حفظ بيانات العيادة
                 </button>
             </form>
+
+            <!-- التبويب الفرعي 3: باقات الاشتراك (الأساسية / المتكاملة Pro) -->
+            <div id="settings-panel-plans" class="hidden space-y-3">
+                <div class="border border-slate-200 rounded-2xl p-3.5 space-y-2 bg-slate-50">
+                    <div class="flex items-center justify-between">
+                        <span class="font-black text-sm text-slate-900">الباقة الأساسية (Basic)</span>
+                        <span class="text-xs font-extrabold bg-slate-200 text-slate-800 px-2.5 py-0.5 rounded-full">للعيادات الفردية</span>
+                    </div>
+                    <ul class="text-xs text-slate-600 space-y-1 font-semibold">
+                        <li>✓ إدارة طابور الانتظار الحي + الحجز الذاتي للمرضى</li>
+                        <li>✓ إشعارات واتساب برقم الدور والرابط المباشر</li>
+                        <li>✓ طبيب واحد لكل عيادة</li>
+                    </ul>
+                    <button type="button" onclick="selectSubscriptionTier('basic')" class="w-full py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800 hover:bg-slate-100">
+                        تفعيل الباقة الأساسية
+                    </button>
+                </div>
+
+                <div class="border-2 border-brand-600 rounded-2xl p-3.5 space-y-2 bg-brand-50/40">
+                    <div class="flex items-center justify-between">
+                        <span class="font-black text-sm text-brand-900">الباقة المتكاملة (Pro)</span>
+                        <span class="text-xs font-extrabold bg-brand-700 text-white px-2.5 py-0.5 rounded-full">للمراكز والتخصصات</span>
+                    </div>
+                    <ul class="text-xs text-slate-700 space-y-1 font-semibold">
+                        <li>✓ كل مميزات الباقة الأساسية</li>
+                        <li>✓ تعدد الأطباء داخل المركز الطبي بجداول مستقلة</li>
+                        <li>✓ إدارة باقات الجلسات والأقساط + QR الدفع السريع</li>
+                        <li>✓ ألبوم مقارنة صور "قبل وبعد" غير محدود</li>
+                    </ul>
+                    <button type="button" onclick="selectSubscriptionTier('pro')" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold shadow-sm">
+                        تفعيل الباقة المتكاملة Pro
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1048,6 +1180,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
         let currentClinic = null;
         let availablePublicClinics = [];
         let openedProfileClinic = null;
+        let selectedBookingDoctor = null;
         let targetBookingDateStr = null;
         let allClinicQueueItems = [];
         let dashboardQueueFilter = 'today';
@@ -1060,8 +1193,14 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
         let activePatientHistoryTab = 'active';
 
         // ============================================================
-        // دوال مساعدة ذكية (الأرقام العربية، التواريخ، الميتاداتا المرنة)
+        // دوال مساعدة ذكية وتوليد رموز فريدة بلا تصادم
         // ============================================================
+        function generateUniqueSlug(prefix = 'clinic') {
+            const randPart = Math.random().toString(36).substring(2, 7);
+            const timePart = Date.now().toString(36).slice(-3);
+            return `${prefix}-${randPart}${timePart}`;
+        }
+
         function normalizeArabicNumerals(str) {
             if (!str) return '';
             return String(str).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -1092,7 +1231,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
             return `${DAY_NAMES_AR[d.getDay()]} ${dateStr}`;
         }
 
-        // استخراج بيانات العيادة الإضافية سواء من أعمدة SQL أو من التخزين الاحتياطي الآمن
+        // استخراج بيانات المركز الطبي وقائمة الأطباء (من Supabase أو التخزين المرن)
         function enrichClinicData(c) {
             if (!c) return c;
             let localMeta = {};
@@ -1101,14 +1240,29 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
                 localMeta = allLocal[c.id] || allLocal[c.public_slug] || {};
             } catch (e) {}
 
+            let doctors = Array.isArray(c.doctors_json) ? c.doctors_json
+                : (Array.isArray(localMeta.doctors) ? localMeta.doctors : []);
+
+            // إذا لم يكن هناك قائمة أطباء مخصصة بعد، أنشئ طبيباً افتراضياً من بيانات العيادة
+            if (doctors.length === 0) {
+                doctors = [{
+                    id: 'doc-default-' + (c.id || '1'),
+                    name: c.clinic_name || 'الطبيب المعالج',
+                    specialty: c.specialty || 'كشف عام',
+                    fee: '',
+                    working_days: c.working_days || localMeta.working_days || '6,0,1,2,3,4',
+                    working_hours: c.working_hours || localMeta.working_hours || 'من 4 مساءً إلى 10 مساءً'
+                }];
+            }
+
             return {
                 ...c,
                 country: c.country || localMeta.country || 'مصر',
                 city: c.city || localMeta.city || '',
                 address: c.address || localMeta.address || '',
                 maps_url: c.maps_url || localMeta.maps_url || '',
-                working_days: c.working_days || localMeta.working_days || '6,0,1,2,3,4',
-                working_hours: c.working_hours || localMeta.working_hours || 'من 4 مساءً إلى 10 مساءً'
+                subscription_tier: c.subscription_tier || localMeta.subscription_tier || 'pro',
+                doctors
             };
         }
 
@@ -1120,8 +1274,8 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
                     city: clinicObj.city,
                     address: clinicObj.address,
                     maps_url: clinicObj.maps_url,
-                    working_days: clinicObj.working_days,
-                    working_hours: clinicObj.working_hours
+                    subscription_tier: clinicObj.subscription_tier,
+                    doctors: clinicObj.doctors
                 };
                 if (clinicObj.id) allLocal[clinicObj.id] = meta;
                 if (clinicObj.public_slug) allLocal[clinicObj.public_slug] = meta;
@@ -1129,11 +1283,18 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
             } catch (e) {}
         }
 
-        // استخراج الاسم النظيف ونوع الزيارة من سجل الطابور
+        // استخراج الاسم النظيف ونوع الزيارة واسم الطبيب من سجل الطابور
         function parseQueueItemDisplay(item) {
             let rawName = item.patient_name || '';
             let isOnline = rawName.includes('(حجز أونلاين)');
             rawName = rawName.replace(' (حجز أونلاين)', '').trim();
+
+            let doctorName = item.doctor_name || '';
+            const docMatch = rawName.match(/\{(.*?)\}/);
+            if (docMatch) {
+                if (!doctorName) doctorName = docMatch[1];
+                rawName = rawName.replace(docMatch[0], '').trim();
+            }
 
             let visitType = item.visit_type || '';
             const tagMatch = rawName.match(/\[(.*?)\]/);
@@ -1141,14 +1302,15 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
                 if (!visitType) visitType = tagMatch[1];
                 rawName = rawName.replace(tagMatch[0], '').trim();
             }
+
             return {
                 cleanName: rawName,
                 visitType: visitType || 'كشف أول مرة',
+                doctorName: doctorName,
                 isOnline
             };
         }
 
-        // إدراج مرن في Supabase يتجاهل الأعمدة الإضافية تلقائياً إذا لم تُضف للجدول بعد
         async function safeInsert(table, payload, fallbackPayload) {
             const res = await supabaseClient.from(table).insert([payload]).select().single();
             if (res.error && res.error.message && (res.error.message.includes('column') || res.error.message.includes('schema cache'))) {
@@ -1205,7 +1367,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
         }
 
         // ============================================================
-        // 1. نقطة البداية وتوجيه الشاشات حسب الرابط والجلسة
+        // 1. نقطة البداية وتوجيه الشاشات
         // ============================================================
         window.addEventListener('DOMContentLoaded', async () => {
             lucide.createIcons();
@@ -1215,20 +1377,17 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
             const dateParam = urlParams.get('date') || getTodayStr();
             const bookSlug = urlParams.get('book');
 
-            // 1) رابط متابعة طابور مباشر (?clinic=slug&ticket=number)
             if (publicSlug && ticketParam) {
                 await initPublicPatientView(publicSlug, ticketParam, dateParam);
                 return;
             }
 
-            // 2) رابط بروفايل عيادة وحجز مباشر (?book=slug أو ?clinic=slug)
             if (bookSlug || publicSlug) {
                 await loadAvailableClinicsList();
                 await openClinicProfileForPatient(bookSlug || publicSlug);
                 return;
             }
 
-            // 3) التحقق من وجود جلسة طبيب مسجلة
             try {
                 const { data: { session } } = await supabaseClient.auth.getSession();
                 if (session && session.user) {
@@ -1240,7 +1399,6 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
                 console.error(err);
             }
 
-            // 4) الشاشة الافتراضية المزدوجة
             showScreen('landing-screen');
             switchLandingRole('patient');
             await loadAvailableClinicsList();
@@ -1292,7 +1450,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
         }
 
         // ============================================================
-        // 2. بوابة المريض: الدخول برقم الهاتف + دليل العيادات حسب الدولة والمدينة
+        // 2. بوابة المريض: الدخول برقم الهاتف + دليل العيادات والمراكز
         // ============================================================
         async function loginPatientByPhone(e) {
             e.preventDefault();
@@ -1337,14 +1495,14 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
                     item.patient_phone && normalizePhone(item.patient_phone).includes(norm)
                 );
 
-                // بطاقة "حجز سريع مرة أخرى" لآخر عيادة زارها المريض
                 const rebookCard = document.getElementById('quick-rebook-card');
                 if (patientBookingsCache.length > 0) {
                     const lastVisit = patientBookingsCache[0];
                     const lastClinic = availablePublicClinics.find(c => c.id === lastVisit.clinic_id);
+                    const parsed = parseQueueItemDisplay(lastVisit);
                     if (lastClinic) {
                         document.getElementById('rebook-clinic-name').textContent = lastClinic.clinic_name;
-                        document.getElementById('rebook-clinic-sub').textContent = `${lastClinic.specialty} • ${lastClinic.city || lastClinic.country}`;
+                        document.getElementById('rebook-clinic-sub').textContent = `${parsed.doctorName || lastClinic.specialty} • ${lastClinic.city || lastClinic.country}`;
                         document.getElementById('btn-quick-rebook').onclick = () => openClinicProfileForPatient(lastClinic.public_slug);
                         rebookCard.classList.remove('hidden');
                     } else {
@@ -1402,7 +1560,9 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
                             <span class="bg-brand-700 text-white text-[10px] font-black px-2 py-0.5 rounded-md">#${b.ticket_number}</span>
                             <h4 class="text-xs font-extrabold text-slate-900 truncate">${clinicName}</h4>
                         </div>
-                        <p class="text-[11px] text-slate-500 font-semibold mt-0.5">${formatArabicDate(b.queue_date)} • ${parsed.visitType}</p>
+                        <p class="text-[11px] text-slate-500 font-semibold mt-0.5">
+                            ${parsed.doctorName ? `${parsed.doctorName} • ` : ''}${formatArabicDate(b.queue_date)} • ${parsed.visitType}
+                        </p>
                     </div>
                     ${slug ? `
                         <button type="button" onclick="initPublicPatientView('${slug}', '${b.ticket_number}', '${b.queue_date}')" class="bg-white border border-brand-200 text-brand-700 hover:bg-brand-50 text-[11px] font-extrabold px-3 py-1.5 rounded-xl shrink-0">
@@ -1443,8 +1603,11 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
                     const matchName = (c.clinic_name || '').toLowerCase().includes(qVal);
                     const matchSpec = (c.specialty || '').toLowerCase().includes(qVal);
                     const matchSlug = (c.public_slug || '').toLowerCase().includes(qVal);
+                    const matchDocs = (c.doctors || []).some(d =>
+                        (d.name || '').toLowerCase().includes(qVal) || (d.specialty || '').toLowerCase().includes(qVal)
+                    );
                     const matchPhone = qDigits.length >= 5 && normalizePhone(c.whatsapp_phone).includes(qDigits);
-                    return matchName || matchSpec || matchSlug || matchPhone;
+                    return matchName || matchSpec || matchSlug || matchDocs || matchPhone;
                 }
                 return true;
             });
@@ -1453,17 +1616,19 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
             const dirEl = document.getElementById('public-clinics-directory');
 
             if (filtered.length === 0) {
-                dirEl.innerHTML = `<div class="bg-slate-50 rounded-2xl p-6 text-center text-xs text-slate-400 font-bold">لا توجد عيادات مطابقة لبحثك في هذه الدولة/المدينة</div>`;
+                dirEl.innerHTML = `<div class="bg-slate-50 rounded-2xl p-6 text-center text-xs text-slate-400 font-bold">لا توجد عيادات أو مراكز مطابقة لبحثك في هذه الدولة/المدينة</div>`;
                 return;
             }
 
             dirEl.innerHTML = filtered.map(c => {
                 const locLabel = [c.country, c.city].filter(Boolean).join(' - ');
+                const docsCount = (c.doctors || []).length;
                 return `
                 <div onclick="openClinicProfileForPatient('${c.public_slug}')" class="cursor-pointer bg-slate-50 hover:bg-brand-50/50 border border-slate-200/90 hover:border-brand-400 rounded-2xl p-3.5 transition flex items-center justify-between gap-3">
                     <div class="min-w-0 space-y-1">
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <span class="bg-brand-100 text-brand-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md">${c.specialty || 'عيادة تخصصية'}</span>
+                            ${docsCount > 1 ? `<span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md">👨‍⚕️ ${docsCount} أطباء</span>` : ''}
                             ${locLabel ? `<span class="text-[10px] text-slate-500 font-bold">📍 ${locLabel}</span>` : ''}
                         </div>
                         <h3 class="text-sm font-black text-slate-900 truncate">${c.clinic_name}</h3>
@@ -1477,10 +1642,10 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
         }
 
         // ============================================================
-        // 3. بروفايل العيادة للمريض + التحقق الذكي من أيام العمل + الحجز
+        // 3. بروفايل العيادة / المركز + اختيار الطبيب + أيام العمل الذكية
         // ============================================================
         function getNextAvailableWorkingDate(workingDaysStr) {
-            const allowedDays = (workingDaysStr || '6,0,1,2,3,4').split(',').map(Number);
+            const allowedDays = (workingDaysStr || '6,0,1,2,3,4').split(',').filter(x => x !== '').map(Number);
             const today = new Date();
             const todayDay = today.getDay();
 
@@ -1516,25 +1681,61 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
             openedProfileClinic = clinic;
             window.history.replaceState({}, '', `${window.location.pathname}?book=${clinic.public_slug}`);
 
-            // تعبئة بيانات العيادة
             document.getElementById('prof-location-badge').textContent = [clinic.country, clinic.city].filter(Boolean).join(' • ') || 'عيادة معتمدة';
             document.getElementById('prof-specialty').textContent = clinic.specialty || 'رعاية طبية';
             document.getElementById('prof-clinic-name').textContent = clinic.clinic_name;
             document.getElementById('prof-address-text').textContent = clinic.address || clinic.city || 'العنوان متاح عند التواصل مع العيادة';
 
-            // أزرار التواصل والخريطة
+            const docs = clinic.doctors || [];
+            const docsPill = document.getElementById('prof-doctors-count-pill');
+            if (docs.length > 1) {
+                docsPill.textContent = `${docs.length} أطباء بالمركز`;
+                docsPill.classList.remove('hidden');
+            } else {
+                docsPill.classList.add('hidden');
+            }
+
+            // تعبئة قائمة أطباء المركز
+            const docSelect = document.getElementById('prof-selected-doctor');
+            docSelect.innerHTML = docs.map(d => `<option value="${d.id}">${d.name} (${d.specialty || clinic.specialty})</option>`).join('');
+
             const waPhone = formatWaPhone(clinic.whatsapp_phone);
             document.getElementById('prof-wa-link').href = waPhone ? `https://wa.me/${waPhone}` : '#';
             document.getElementById('prof-call-link').href = clinic.whatsapp_phone ? `tel:${clinic.whatsapp_phone}` : '#';
             document.getElementById('prof-map-link').href = clinic.maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinic.clinic_name + ' ' + (clinic.city || ''))}`;
 
-            // أيام ومواعيد العمل
-            const daysArr = (clinic.working_days || '6,0,1,2,3,4').split(',').filter(x => x !== '').map(d => DAY_NAMES_AR[Number(d)]);
-            document.getElementById('prof-working-days').textContent = `أيام العمل: ${daysArr.join('، ')}`;
-            document.getElementById('prof-working-hours').textContent = `المواعيد: ${clinic.working_hours || 'من 4 مساءً إلى 10 مساءً'}`;
+            if (activePatientPhone) {
+                document.getElementById('prof-book-phone').value = activePatientPhone;
+            }
+
+            showScreen('clinic-profile-screen');
+            await onPatientSelectDoctor();
+        }
+
+        async function onPatientSelectDoctor() {
+            if (!openedProfileClinic) return;
+            const docId = document.getElementById('prof-selected-doctor').value;
+            const docs = openedProfileClinic.doctors || [];
+            selectedBookingDoctor = docs.find(d => d.id === docId) || docs[0];
+
+            if (!selectedBookingDoctor) return;
+
+            document.getElementById('prof-doctor-subspecialty').textContent = `التخصص: ${selectedBookingDoctor.specialty || openedProfileClinic.specialty}`;
+            const feeBadge = document.getElementById('prof-doctor-fee-badge');
+            if (selectedBookingDoctor.fee) {
+                feeBadge.textContent = `الكشف: ${selectedBookingDoctor.fee}`;
+                feeBadge.classList.remove('hidden');
+            } else {
+                feeBadge.classList.add('hidden');
+            }
+
+            // أيام ومواعيد عمل الطبيب المختار
+            const daysArr = (selectedBookingDoctor.working_days || '6,0,1,2,3,4').split(',').filter(x => x !== '').map(d => DAY_NAMES_AR[Number(d)]);
+            document.getElementById('prof-working-days').textContent = `أيام عمل ${selectedBookingDoctor.name}: ${daysArr.join('، ')}`;
+            document.getElementById('prof-working-hours').textContent = `المواعيد: ${selectedBookingDoctor.working_hours || 'من 4 مساءً إلى 10 مساءً'}`;
 
             // التحقق الذكي من يوم العمل الحالي أو اقتراح أقرب يوم عمل متاح
-            const slot = getNextAvailableWorkingDate(clinic.working_days);
+            const slot = getNextAvailableWorkingDate(selectedBookingDoctor.working_days);
             targetBookingDateStr = slot.dateStr;
 
             const closedBox = document.getElementById('prof-closed-day-box');
@@ -1547,17 +1748,18 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
                 btnLabel.textContent = 'تأكيد الحجز اليوم والحصول على رقم الدور';
             } else {
                 closedBox.classList.remove('hidden');
-                document.getElementById('prof-nearest-date-text').textContent = `أقرب موعد عمل متاح هو: ${slot.dayName} (${slot.dateStr}) — سيتم تسجيل حجزك تلقائياً في هذا الموعد.`;
+                document.getElementById('prof-nearest-date-text').textContent = `أقرب موعد متاح للطبيب هو: ${slot.dayName} (${slot.dateStr})`;
                 dateBadge.textContent = `${slot.dayName} ${slot.dateStr}`;
                 btnLabel.textContent = `احجز في أقرب موعد (${slot.dayName})`;
             }
 
-            if (activePatientPhone) {
-                document.getElementById('prof-book-phone').value = activePatientPhone;
-            }
-
-            showScreen('clinic-profile-screen');
             await refreshOpenedClinicProfile();
+        }
+
+        function focusBookingFormForNearestDate() {
+            const nameInput = document.getElementById('prof-book-name');
+            nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            nameInput.focus();
         }
 
         async function refreshOpenedClinicProfile() {
@@ -1565,11 +1767,18 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
             try {
                 const { data } = await supabaseClient
                     .from('queue_items')
-                    .select('ticket_number, status')
+                    .select('*')
                     .eq('clinic_id', openedProfileClinic.id)
                     .eq('queue_date', getTodayStr());
 
-                const items = data || [];
+                let items = data || [];
+                if (selectedBookingDoctor && (openedProfileClinic.doctors || []).length > 1) {
+                    items = items.filter(i => {
+                        const parsed = parseQueueItemDisplay(i);
+                        return i.doctor_id === selectedBookingDoctor.id || parsed.doctorName === selectedBookingDoctor.name;
+                    });
+                }
+
                 const inProgress = items.find(i => i.status === 'in_progress');
                 const waiting = items.filter(i => i.status === 'waiting');
 
@@ -1591,18 +1800,28 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
             const visitTypeEl = document.querySelector('input[name="visit_type"]:checked');
             const visitType = visitTypeEl ? visitTypeEl.value : 'كشف أول مرة';
             const bookingDate = targetBookingDateStr || getTodayStr();
+            const docName = selectedBookingDoctor ? selectedBookingDoctor.name : '';
+            const docId = selectedBookingDoctor ? selectedBookingDoctor.id : '';
 
             try {
                 const { data: latestQ } = await supabaseClient
                     .from('queue_items')
-                    .select('ticket_number')
+                    .select('*')
                     .eq('clinic_id', openedProfileClinic.id)
                     .eq('queue_date', bookingDate)
-                    .order('ticket_number', { ascending: false })
-                    .limit(1);
+                    .order('ticket_number', { ascending: false });
 
-                const nextTicket = (latestQ && latestQ.length > 0) ? latestQ[0].ticket_number + 1 : 1;
-                const formattedPatientName = `${name} [${visitType}] (حجز أونلاين)`;
+                let doctorQueue = latestQ || [];
+                if (docName && (openedProfileClinic.doctors || []).length > 1) {
+                    doctorQueue = doctorQueue.filter(i => {
+                        const parsed = parseQueueItemDisplay(i);
+                        return i.doctor_id === docId || parsed.doctorName === docName;
+                    });
+                }
+
+                const nextTicket = doctorQueue.length > 0 ? doctorQueue[0].ticket_number + 1 : 1;
+                const docTag = docName ? ` {${docName}}` : '';
+                const formattedPatientName = `${name} [${visitType}]${docTag} (حجز أونلاين)`;
 
                 const basePayload = {
                     clinic_id: openedProfileClinic.id,
@@ -1615,7 +1834,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
 
                 const { data: inserted, error } = await safeInsert(
                     'queue_items',
-                    { ...basePayload, visit_type: visitType },
+                    { ...basePayload, visit_type: visitType, doctor_id: docId, doctor_name: docName },
                     basePayload
                 );
 
@@ -1638,7 +1857,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
         }
 
         // ============================================================
-        // 4. شاشة متابعة الدور الحية للمريض (Public Live Tracker)
+        // 4. شاشة متابعة الدور الحية للمريض
         // ============================================================
         async function initPublicPatientView(slug, ticketParam, dateParam = getTodayStr()) {
             showScreen('public-patient-screen');
@@ -1676,54 +1895,61 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
                     .eq('queue_date', dateParam)
                     .order('ticket_number', { ascending: true });
 
-                const items = qData || [];
+                const allItems = qData || [];
+                const isToday = dateParam === getTodayStr();
+                const myTicketNum = Number(ticketParam);
+                const myRecord = allItems.find(i => i.ticket_number === myTicketNum);
+                const myParsed = myRecord ? parseQueueItemDisplay(myRecord) : null;
+
+                // تصفية الطابور لنفس الطبيب إذا كان المركز متعدد الأطباء
+                let items = allItems;
+                if (myParsed && myParsed.doctorName && (enriched.doctors || []).length > 1) {
+                    items = allItems.filter(i => parseQueueItemDisplay(i).doctorName === myParsed.doctorName);
+                }
+
                 const inProgress = items.find(i => i.status === 'in_progress');
                 const waiting = items.filter(i => i.status === 'waiting');
-                const isToday = dateParam === getTodayStr();
 
                 let patientSection = '';
-                if (ticketParam) {
-                    const myTicketNum = Number(ticketParam);
-                    const myRecord = items.find(i => i.ticket_number === myTicketNum);
-                    if (myRecord) {
-                        const parsed = parseQueueItemDisplay(myRecord);
-                        if (!isToday) {
-                            patientSection = `
-                                <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-1.5">
-                                    <span class="inline-block bg-amber-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">حجز مسبق مؤكد</span>
-                                    <div class="text-2xl font-black text-slate-900">تذكرتك #${myTicketNum}</div>
-                                    <div class="text-xs font-extrabold text-brand-800">الموعد: ${formatArabicDate(dateParam)}</div>
-                                    <div class="text-[11px] text-slate-600 font-bold">الاسم: ${parsed.cleanName} • نوع الزيارة: ${parsed.visitType}</div>
-                                </div>`;
-                        } else if (myRecord.status === 'in_progress') {
-                            patientSection = `
-                                <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 space-y-1">
-                                    <span class="inline-block bg-emerald-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">دورك الآن</span>
-                                    <div class="text-emerald-800 font-black text-lg">تفضل بالدخول يا أ/ ${parsed.cleanName}</div>
-                                    <p class="text-xs text-emerald-700 font-bold">تذكرتك #${myTicketNum} (${parsed.visitType}) بالداخل حالياً</p>
-                                </div>`;
-                        } else if (myRecord.status === 'done') {
-                            patientSection = `
-                                <div class="bg-slate-100 rounded-2xl p-4 space-y-1">
-                                    <span class="inline-block bg-slate-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">تم الكشف</span>
-                                    <div class="text-slate-800 font-extrabold text-sm">تمت زيارتك بنجاح ✓ نتمنى لك دوام الصحة</div>
-                                </div>`;
-                        } else {
-                            const ahead = waiting.filter(w => w.ticket_number < myTicketNum).length + (inProgress ? 1 : 0);
-                            patientSection = `
-                                <div class="bg-brand-50 border border-brand-200 rounded-2xl p-4 space-y-1.5">
-                                    <div class="flex items-center justify-center gap-2 flex-wrap">
-                                        <span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">في الانتظار</span>
-                                        <span class="bg-purple-100 text-purple-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">${parsed.visitType}</span>
-                                    </div>
-                                    <div class="text-3xl font-black text-brand-800">تذكرتك #${myTicketNum}</div>
-                                    <div class="text-xs text-brand-900 font-bold">أهلاً أ/ ${parsed.cleanName}</div>
-                                    <div class="text-sm font-extrabold text-slate-900">
-                                        ${ahead === 0 ? 'أنت التالي مباشرة للدخول!' : `متبقي أمامك ${ahead} ${ahead === 1 ? 'مريض' : 'مرضى'}`}
-                                    </div>
-                                    <div class="text-[11px] text-slate-500 font-bold">الوقت التقديري للانتظار: حوالي ${ahead * 15} دقيقة</div>
-                                </div>`;
-                        }
+                if (myRecord && myParsed) {
+                    if (!isToday) {
+                        patientSection = `
+                            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-1.5">
+                                <span class="inline-block bg-amber-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">حجز مسبق مؤكد</span>
+                                <div class="text-2xl font-black text-slate-900">تذكرتك #${myTicketNum}</div>
+                                ${myParsed.doctorName ? `<div class="text-xs font-black text-brand-700">${myParsed.doctorName}</div>` : ''}
+                                <div class="text-xs font-extrabold text-brand-800">الموعد: ${formatArabicDate(dateParam)}</div>
+                                <div class="text-[11px] text-slate-600 font-bold">الاسم: ${myParsed.cleanName} • نوع الزيارة: ${myParsed.visitType}</div>
+                            </div>`;
+                    } else if (myRecord.status === 'in_progress') {
+                        patientSection = `
+                            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 space-y-1">
+                                <span class="inline-block bg-emerald-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">دورك الآن</span>
+                                <div class="text-emerald-800 font-black text-lg">تفضل بالدخول يا أ/ ${myParsed.cleanName}</div>
+                                <p class="text-xs text-emerald-700 font-bold">تذكرتك #${myTicketNum} (${myParsed.visitType}) بالداخل حالياً</p>
+                            </div>`;
+                    } else if (myRecord.status === 'done') {
+                        patientSection = `
+                            <div class="bg-slate-100 rounded-2xl p-4 space-y-1">
+                                <span class="inline-block bg-slate-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">تم الكشف</span>
+                                <div class="text-slate-800 font-extrabold text-sm">تمت زيارتك بنجاح ✓ نتمنى لك دوام الصحة</div>
+                            </div>`;
+                    } else {
+                        const ahead = waiting.filter(w => w.ticket_number < myTicketNum).length + (inProgress ? 1 : 0);
+                        patientSection = `
+                            <div class="bg-brand-50 border border-brand-200 rounded-2xl p-4 space-y-1.5">
+                                <div class="flex items-center justify-center gap-2 flex-wrap">
+                                    <span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">في الانتظار</span>
+                                    <span class="bg-purple-100 text-purple-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">${myParsed.visitType}</span>
+                                </div>
+                                <div class="text-3xl font-black text-brand-800">تذكرتك #${myTicketNum}</div>
+                                ${myParsed.doctorName ? `<div class="text-xs font-black text-slate-800">${myParsed.doctorName}</div>` : ''}
+                                <div class="text-xs text-brand-900 font-bold">أهلاً أ/ ${myParsed.cleanName}</div>
+                                <div class="text-sm font-extrabold text-slate-900">
+                                    ${ahead === 0 ? 'أنت التالي مباشرة للدخول!' : `متبقي أمامك ${ahead} ${ahead === 1 ? 'مريض' : 'مرضى'}`}
+                                </div>
+                                <div class="text-[11px] text-slate-500 font-bold">الوقت التقديري للانتظار: حوالي ${ahead * 15} دقيقة</div>
+                            </div>`;
                     }
                 }
 
@@ -1755,7 +1981,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
         }
 
         // ============================================================
-        // 5. المصادقة وتسجيل العيادات (الدولة + المدينة + التخصص الحر)
+        // 5. المصادقة وتسجيل العيادات والمراكز الطبية
         // ============================================================
         function switchAuthTab(tab) {
             const alertBox = document.getElementById('auth-alert');
@@ -1771,7 +1997,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
                 document.getElementById('btn-auth-register').className = 'py-2.5 rounded-xl text-xs font-extrabold bg-white text-brand-700 shadow-sm transition';
                 document.getElementById('btn-auth-login').className = 'py-2.5 rounded-xl text-xs font-extrabold text-slate-500 hover:text-slate-700 transition';
                 if (!document.getElementById('reg-slug').value) {
-                    document.getElementById('reg-slug').value = 'clinic-' + Math.floor(100 + Math.random() * 900);
+                    document.getElementById('reg-slug').value = generateUniqueSlug('clinic');
                 }
             }
         }
@@ -1779,9 +2005,8 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
         function autoGenerateSlug(val) {
             const slugInput = document.getElementById('reg-slug');
             const clean = val.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-            if (clean.length >= 3) {
-                slugInput.value = clean + '-' + Math.floor(10 + Math.random() * 89);
-            }
+            const prefix = clean.length >= 3 ? clean : 'clinic';
+            slugInput.value = generateUniqueSlug(prefix);
         }
 
         function showAuthAlert(msg, isError = true) {
@@ -1799,14 +2024,25 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
 
             const email = document.getElementById('reg-email').value.trim();
             const password = document.getElementById('reg-password').value;
+            const clinicName = document.getElementById('reg-clinic-name').value.trim();
+            const specialty = document.getElementById('reg-specialty').value.trim();
+            const firstDocName = document.getElementById('reg-first-doctor').value.trim() || clinicName;
+
             const clinicMeta = {
-                clinic_name: document.getElementById('reg-clinic-name').value.trim(),
-                specialty: document.getElementById('reg-specialty').value.trim(),
+                clinic_name: clinicName,
+                specialty: specialty,
                 country: document.getElementById('reg-country').value,
                 city: document.getElementById('reg-city').value.trim(),
                 whatsapp_phone: normalizeArabicNumerals(document.getElementById('reg-whatsapp').value.trim()),
-                instapay_link: document.getElementById('reg-instapay').value.trim(),
-                public_slug: document.getElementById('reg-slug').value.trim().toLowerCase()
+                public_slug: document.getElementById('reg-slug').value.trim().toLowerCase() || generateUniqueSlug('clinic'),
+                doctors: [{
+                    id: 'doc-' + Date.now(),
+                    name: firstDocName,
+                    specialty: specialty,
+                    fee: '',
+                    working_days: '6,0,1,2,3,4',
+                    working_hours: 'من 4 مساءً إلى 10 مساءً'
+                }]
             };
 
             try {
@@ -1825,10 +2061,10 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
                     switchAuthTab('login');
                 }
             } catch (err) {
-                showAuthAlert('خطأ أثناء التسجيل: ' + (err.message || 'تأكد من البيانات أو أن كود العيادة غير مستخدم'));
+                showAuthAlert('خطأ أثناء التسجيل: ' + (err.message || 'تأكد من البيانات المدخلة'));
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<span>إنشاء حساب العيادة</span><i data-lucide="sparkles" class="w-4 h-4"></i>`;
+                btn.innerHTML = `<span>إنشاء حساب العيادة / المركز</span><i data-lucide="sparkles" class="w-4 h-4"></i>`;
                 lucide.createIcons();
             }
         }
@@ -1857,25 +2093,40 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
         }
 
         async function createClinicRow(userId, meta) {
+            const uniqueSlug = meta.public_slug || generateUniqueSlug('clinic');
+            const defaultDoctors = Array.isArray(meta.doctors) && meta.doctors.length > 0 ? meta.doctors : [{
+                id: 'doc-' + Date.now(),
+                name: meta.clinic_name || 'الطبيب المعالج',
+                specialty: meta.specialty || 'كشف عام',
+                fee: '',
+                working_days: '6,0,1,2,3,4',
+                working_hours: 'من 4 مساءً إلى 10 مساءً'
+            }];
+
             const baseRow = {
                 owner_id: userId,
                 clinic_name: meta.clinic_name || 'عيادتي الطبية',
                 specialty: meta.specialty || 'عيادة تخصصية',
                 whatsapp_phone: meta.whatsapp_phone || '',
                 instapay_link: meta.instapay_link || '',
-                public_slug: meta.public_slug || ('clinic-' + Math.floor(1000 + Math.random() * 9000))
+                public_slug: uniqueSlug
             };
             const fullRow = {
                 ...baseRow,
                 country: meta.country || 'مصر',
                 city: meta.city || '',
-                working_days: '6,0,1,2,3,4',
-                working_hours: 'من 4 مساءً إلى 10 مساءً'
+                doctors_json: defaultDoctors,
+                subscription_tier: 'pro'
             };
 
-            const { data, error } = await safeInsert('clinics', fullRow, baseRow);
-            if (error) throw error;
-            const merged = { ...fullRow, ...data };
+            let res = await safeInsert('clinics', fullRow, baseRow);
+            if (res.error && res.error.message && res.error.message.includes('public_slug')) {
+                const retrySlug = generateUniqueSlug('clinic');
+                res = await safeInsert('clinics', { ...fullRow, public_slug: retrySlug }, { ...baseRow, public_slug: retrySlug });
+            }
+            if (res.error) throw res.error;
+
+            const merged = enrichClinicData({ ...fullRow, ...res.data });
             saveLocalClinicMeta(merged);
             return merged;
         }
@@ -1899,6 +2150,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
                 }
 
                 setupDashboardHeader();
+                syncDashboardDoctorsUI();
                 showScreen('dashboard-screen');
                 await loadAllClinicData();
             } catch (err) {
@@ -1920,13 +2172,44 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
         }
 
         // ============================================================
-        // 6. إدارة لوحة تحكم العيادة (الطابور + نوع الزيارة + الجلسات + الصور)
+        // 6. إدارة لوحة تحكم العيادة والمركز متعدد الأطباء
         // ============================================================
         function setupDashboardHeader() {
             document.getElementById('header-clinic-name').textContent = currentClinic.clinic_name;
             const locText = [currentClinic.specialty, currentClinic.city || currentClinic.country].filter(Boolean).join(' • ');
             document.getElementById('header-specialty').textContent = locText;
             document.getElementById('header-slug-badge').textContent = `كود: ${currentClinic.public_slug}`;
+
+            const tierBadge = document.getElementById('header-plan-badge');
+            if (currentClinic.subscription_tier === 'pro') {
+                tierBadge.textContent = 'الباقة المتكاملة Pro';
+                tierBadge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-brand-100 text-brand-800 shrink-0';
+            } else {
+                tierBadge.textContent = 'الباقة الأساسية';
+                tierBadge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0';
+            }
+        }
+
+        function syncDashboardDoctorsUI() {
+            const docs = currentClinic.doctors || [];
+            const filterBar = document.getElementById('dashboard-doctor-filter-bar');
+            const filterSel = document.getElementById('dashboard-doctor-filter');
+            const qDocWrap = document.getElementById('q-doctor-select-wrap');
+            const qDocSel = document.getElementById('q-doctor-select');
+
+            if (docs.length > 1) {
+                filterBar.classList.remove('hidden');
+                qDocWrap.classList.remove('hidden');
+                filterSel.innerHTML = `<option value="all">جميع أطباء المركز (${docs.length})</option>` +
+                    docs.map(d => `<option value="${d.name}">${d.name} (${d.specialty})</option>`).join('');
+                qDocSel.innerHTML = docs.map(d => `<option value="${d.id}">${d.name} (${d.specialty})</option>`).join('');
+            } else {
+                filterBar.classList.add('hidden');
+                qDocWrap.classList.add('hidden');
+                if (docs.length === 1) {
+                    qDocSel.innerHTML = `<option value="${docs[0].id}">${docs[0].name}</option>`;
+                }
+            }
         }
 
         function getPublicQueueUrl(ticketNumber = null, dateStr = getTodayStr()) {
@@ -1989,8 +2272,16 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
         function renderQueue() {
             const listEl = document.getElementById('queue-list');
             const today = getTodayStr();
-            const todayItems = allClinicQueueItems.filter(i => i.queue_date === today);
-            const upcomingItems = allClinicQueueItems.filter(i => i.queue_date > today);
+            const docs = currentClinic.doctors || [];
+            const filterDocName = docs.length > 1 ? document.getElementById('dashboard-doctor-filter').value : 'all';
+
+            const filterByDoc = (arr) => {
+                if (filterDocName === 'all') return arr;
+                return arr.filter(i => parseQueueItemDisplay(i).doctorName === filterDocName);
+            };
+
+            const todayItems = filterByDoc(allClinicQueueItems.filter(i => i.queue_date === today));
+            const upcomingItems = filterByDoc(allClinicQueueItems.filter(i => i.queue_date > today));
 
             document.getElementById('upcoming-q-count').textContent = upcomingItems.length;
 
@@ -2003,7 +2294,18 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
             document.getElementById('stat-current-name').textContent = inProgress ? parseQueueItemDisplay(inProgress).cleanName : 'غرفة الكشف متاحة';
             document.getElementById('stat-done-count').textContent = done.length;
 
-            const maxTicket = todayItems.reduce((m, i) => Math.max(m, i.ticket_number), 0);
+            // حساب الرقم التالي للطبيب المختار عند الإضافة
+            let targetAddDocName = '';
+            if (docs.length > 1) {
+                const selectedAddDocId = document.getElementById('q-doctor-select').value;
+                const dObj = docs.find(d => d.id === selectedAddDocId);
+                targetAddDocName = dObj ? dObj.name : '';
+            }
+            const itemsForNextTicket = targetAddDocName
+                ? allClinicQueueItems.filter(i => i.queue_date === today && parseQueueItemDisplay(i).doctorName === targetAddDocName)
+                : todayItems;
+
+            const maxTicket = itemsForNextTicket.reduce((m, i) => Math.max(m, i.ticket_number), 0);
             document.getElementById('next-ticket-badge').textContent = `الدور التالي: #${maxTicket + 1}`;
 
             const activeList = dashboardQueueFilter === 'today' ? todayItems : upcomingItems;
@@ -2028,12 +2330,13 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
                 }
 
                 const parsed = parseQueueItemDisplay(item);
+                const docBadge = parsed.doctorName && docs.length > 1 ? `<span class="bg-indigo-100 text-indigo-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full">👨‍⚕️ ${parsed.doctorName}</span>` : '';
                 const visitBadge = `<span class="bg-sky-100 text-sky-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full">${parsed.visitType}</span>`;
                 const onlineBadge = parsed.isOnline ? `<span class="bg-purple-100 text-purple-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">حجز أونلاين</span>` : '';
                 const dateBadge = item.queue_date > today ? `<span class="bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full">${formatArabicDate(item.queue_date)}</span>` : '';
 
                 const patientLink = getPublicQueueUrl(item.ticket_number, item.queue_date);
-                const waText = encodeURIComponent(`أهلاً بك أ/ ${parsed.cleanName} في ${currentClinic.clinic_name} 🏥\nنوع الزيارة: *${parsed.visitType}*\nرقم دورك (${formatArabicDate(item.queue_date)}): *#${item.ticket_number}*\nتابع دورك لحظة بلحظة من هاتفك:\n${patientLink}`);
+                const waText = encodeURIComponent(`أهلاً بك أ/ ${parsed.cleanName} في ${currentClinic.clinic_name} 🏥\n${parsed.doctorName ? `الطبيب: *${parsed.doctorName}*\n` : ''}نوع الزيارة: *${parsed.visitType}*\nرقم دورك (${formatArabicDate(item.queue_date)}): *#${item.ticket_number}*\nتابع دورك لحظة بلحظة من هاتفك:\n${patientLink}`);
                 const waHref = item.patient_phone ? `https://wa.me/${formatWaPhone(item.patient_phone)}?text=${waText}` : `https://wa.me/?text=${waText}`;
 
                 return `
@@ -2048,6 +2351,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <h4 class="font-extrabold text-slate-800 text-sm">${parsed.cleanName}</h4>
                                     ${badge}
+                                    ${docBadge}
                                     ${visitBadge}
                                     ${onlineBadge}
                                     ${dateBadge}
@@ -2096,30 +2400,46 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
             const visitTypeEl = document.querySelector('input[name="q_visit_type"]:checked');
             const visitType = visitTypeEl ? visitTypeEl.value : 'كشف أول مرة';
 
-            const todayItems = allClinicQueueItems.filter(i => i.queue_date === getTodayStr());
+            const docs = currentClinic.doctors || [];
+            const selectedDocId = document.getElementById('q-doctor-select').value;
+            const docObj = docs.find(d => d.id === selectedDocId) || docs[0];
+            const docName = docObj ? docObj.name : '';
+            const docId = docObj ? docObj.id : '';
+
+            const today = getTodayStr();
+            const todayItems = allClinicQueueItems.filter(i => {
+                if (i.queue_date !== today) return false;
+                if (docs.length > 1 && docName) {
+                    return parseQueueItemDisplay(i).doctorName === docName;
+                }
+                return true;
+            });
+
             const maxTicket = todayItems.reduce((m, i) => Math.max(m, i.ticket_number), 0);
             const nextTicket = maxTicket + 1;
+            const docTag = docName ? ` {${docName}}` : '';
 
             const basePayload = {
                 clinic_id: currentClinic.id,
-                patient_name: `${name} [${visitType}]`,
+                patient_name: `${name} [${visitType}]${docTag}`,
                 patient_phone: phone,
                 ticket_number: nextTicket,
                 status: 'waiting',
-                queue_date: getTodayStr()
+                queue_date: today
             };
 
             try {
                 const { data, error } = await safeInsert(
                     'queue_items',
-                    { ...basePayload, visit_type: visitType },
+                    { ...basePayload, visit_type: visitType, doctor_id: docId, doctor_name: docName },
                     basePayload
                 );
 
                 if (error) throw error;
                 allClinicQueueItems.push(data);
                 renderQueue();
-                e.target.reset();
+                document.getElementById('q-name').value = '';
+                document.getElementById('q-phone').value = '';
                 showToast(`تم حجز الدور #${nextTicket} (${visitType}) للمريض ${name}`);
             } catch (err) {
                 showToast('خطأ في إضافة المريض: ' + err.message);
@@ -2131,7 +2451,13 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
         async function updateQueueStatus(id, newStatus) {
             try {
                 if (newStatus === 'in_progress') {
-                    const prev = allClinicQueueItems.find(i => i.status === 'in_progress' && i.queue_date === getTodayStr());
+                    const targetItem = allClinicQueueItems.find(i => i.id === id);
+                    const targetDoc = targetItem ? parseQueueItemDisplay(targetItem).doctorName : '';
+                    const prev = allClinicQueueItems.find(i =>
+                        i.status === 'in_progress' &&
+                        i.queue_date === getTodayStr() &&
+                        parseQueueItemDisplay(i).doctorName === targetDoc
+                    );
                     if (prev) {
                         await supabaseClient.from('queue_items').update({ status: 'done' }).eq('id', prev.id);
                     }
@@ -2525,9 +2851,9 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
         }
 
         // ============================================================
-        // 9. إعدادات العيادة المتكاملة
+        // 9. إدارة أطباء المركز + إعدادات العيادة + الباقات
         // ============================================================
-        function openClinicSettings() {
+        function openClinicSettings(defaultSubTab = 'doctors') {
             document.getElementById('set-name').value = currentClinic.clinic_name || '';
             document.getElementById('set-specialty').value = currentClinic.specialty || '';
             document.getElementById('set-country').value = currentClinic.country || 'مصر';
@@ -2535,22 +2861,154 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
             document.getElementById('set-address').value = currentClinic.address || '';
             document.getElementById('set-whatsapp').value = currentClinic.whatsapp_phone || '';
             document.getElementById('set-maps').value = currentClinic.maps_url || '';
-            document.getElementById('set-working-hours').value = currentClinic.working_hours || 'من 4 مساءً إلى 10 مساءً';
             document.getElementById('set-instapay').value = currentClinic.instapay_link || '';
             document.getElementById('set-book-url').textContent = getSelfBookingUrl();
 
-            const activeDays = (currentClinic.working_days || '6,0,1,2,3,4').split(',');
-            document.querySelectorAll('input[name="work_day"]').forEach(cb => {
+            resetDoctorForm();
+            renderClinicDoctorsManager();
+            switchSettingsSubTab(defaultSubTab);
+            openModal('modal-settings');
+        }
+
+        function switchSettingsSubTab(tab) {
+            ['doctors', 'general', 'plans'].forEach(t => {
+                document.getElementById(`settings-panel-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`stab-${t}`);
+                btn.className = t === tab ? 'py-2 rounded-lg bg-white text-brand-700 shadow-sm' : 'py-2 rounded-lg text-slate-500';
+            });
+            document.getElementById(`settings-panel-${tab}`).classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function renderClinicDoctorsManager() {
+            const listEl = document.getElementById('clinic-doctors-list');
+            const docs = currentClinic.doctors || [];
+
+            if (docs.length === 0) {
+                listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-3">لا يوجد أطباء مسجلون بعد</div>`;
+                return;
+            }
+
+            listEl.innerHTML = docs.map(d => {
+                const daysText = (d.working_days || '6,0,1,2,3,4').split(',').filter(x => x !== '').map(idx => DAY_NAMES_AR[Number(idx)]).join('، ');
+                return `
+                <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-sm">
+                    <div class="min-w-0 space-y-0.5">
+                        <div class="flex items-center gap-1.5">
+                            <h4 class="text-xs font-black text-slate-900 truncate">${d.name}</h4>
+                            ${d.fee ? `<span class="text-[10px] bg-emerald-50 text-emerald-700 font-extrabold px-2 py-0.5 rounded-md">${d.fee}</span>` : ''}
+                        </div>
+                        <p class="text-[11px] text-brand-700 font-bold">${d.specialty || currentClinic.specialty}</p>
+                        <p class="text-[10px] text-slate-500 truncate">📅 ${daysText} | ⏰ ${d.working_hours || ''}</p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="editDoctorInCenter('${d.id}')" class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl" title="تعديل">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                        </button>
+                        ${docs.length > 1 ? `
+                        <button type="button" onclick="removeDoctorFromCenter('${d.id}')" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl" title="حذف">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function resetDoctorForm() {
+            document.getElementById('form-clinic-doctor').reset();
+            document.getElementById('doc-edit-id').value = '';
+            document.getElementById('doc-form-title').textContent = '+ إضافة طبيب جديد للمركز';
+            document.getElementById('btn-cancel-edit-doc').classList.add('hidden');
+            document.querySelectorAll('input[name="doc_work_day"]').forEach(cb => {
+                cb.checked = cb.value !== '5';
+            });
+        }
+
+        function editDoctorInCenter(docId) {
+            const doc = (currentClinic.doctors || []).find(d => d.id === docId);
+            if (!doc) return;
+
+            document.getElementById('doc-edit-id').value = doc.id;
+            document.getElementById('doc-name').value = doc.name || '';
+            document.getElementById('doc-specialty').value = doc.specialty || '';
+            document.getElementById('doc-fee').value = doc.fee || '';
+            document.getElementById('doc-hours').value = doc.working_hours || '';
+            document.getElementById('doc-form-title').textContent = `تعديل بيانات: ${doc.name}`;
+            document.getElementById('btn-cancel-edit-doc').classList.remove('hidden');
+
+            const activeDays = (doc.working_days || '6,0,1,2,3,4').split(',');
+            document.querySelectorAll('input[name="doc_work_day"]').forEach(cb => {
                 cb.checked = activeDays.includes(cb.value);
             });
+        }
 
-            openModal('modal-settings');
+        async function saveDoctorInCenter(e) {
+            e.preventDefault();
+            const editId = document.getElementById('doc-edit-id').value;
+            const checkedDays = Array.from(document.querySelectorAll('input[name="doc_work_day"]:checked')).map(cb => cb.value).join(',');
+
+            const docPayload = {
+                id: editId || ('doc-' + Date.now()),
+                name: document.getElementById('doc-name').value.trim(),
+                specialty: document.getElementById('doc-specialty').value.trim(),
+                fee: document.getElementById('doc-fee').value.trim(),
+                working_hours: document.getElementById('doc-hours').value.trim() || 'من 4 مساءً إلى 10 مساءً',
+                working_days: checkedDays
+            };
+
+            let updatedDocs = [...(currentClinic.doctors || [])];
+            if (editId) {
+                updatedDocs = updatedDocs.map(d => d.id === editId ? docPayload : d);
+            } else {
+                updatedDocs.push(docPayload);
+            }
+
+            try {
+                await safeUpdate('clinics', currentClinic.id, { doctors_json: updatedDocs }, { clinic_name: currentClinic.clinic_name });
+                currentClinic.doctors = updatedDocs;
+                saveLocalClinicMeta(currentClinic);
+                renderClinicDoctorsManager();
+                syncDashboardDoctorsUI();
+                renderQueue();
+                resetDoctorForm();
+                showToast('تم حفظ بيانات الطبيب بنجاح');
+            } catch (err) {
+                showToast('حدث خطأ: ' + err.message);
+            }
+        }
+
+        async function removeDoctorFromCenter(docId) {
+            const updatedDocs = (currentClinic.doctors || []).filter(d => d.id !== docId);
+            if (updatedDocs.length === 0) return;
+
+            try {
+                await safeUpdate('clinics', currentClinic.id, { doctors_json: updatedDocs }, { clinic_name: currentClinic.clinic_name });
+                currentClinic.doctors = updatedDocs;
+                saveLocalClinicMeta(currentClinic);
+                renderClinicDoctorsManager();
+                syncDashboardDoctorsUI();
+                renderQueue();
+                showToast('تم حذف الطبيب من المركز');
+            } catch (err) {
+                showToast('حدث خطأ أثناء الحذف');
+            }
+        }
+
+        async function selectSubscriptionTier(tier) {
+            try {
+                await safeUpdate('clinics', currentClinic.id, { subscription_tier: tier }, { clinic_name: currentClinic.clinic_name });
+                currentClinic.subscription_tier = tier;
+                saveLocalClinicMeta(currentClinic);
+                setupDashboardHeader();
+                showToast(tier === 'pro' ? 'تم تفعيل الباقة المتكاملة Pro بنجاح' : 'تم تفعيل الباقة الأساسية');
+            } catch (err) {
+                showToast('حدث خطأ: ' + err.message);
+            }
         }
 
         async function saveClinicSettings(e) {
             e.preventDefault();
-            const checkedDays = Array.from(document.querySelectorAll('input[name="work_day"]:checked')).map(cb => cb.value).join(',');
-
             const baseUpdates = {
                 clinic_name: document.getElementById('set-name').value.trim(),
                 specialty: document.getElementById('set-specialty').value.trim(),
@@ -2563,9 +3021,7 @@ ALTER TABLE queue_items ADD COLUMN IF NOT EXISTS visit_type text;</textarea>
                 country: document.getElementById('set-country').value,
                 city: document.getElementById('set-city').value.trim(),
                 address: document.getElementById('set-address').value.trim(),
-                maps_url: document.getElementById('set-maps').value.trim(),
-                working_days: checkedDays,
-                working_hours: document.getElementById('set-working-hours').value.trim()
+                maps_url: document.getElementById('set-maps').value.trim()
             };
 
             try {
