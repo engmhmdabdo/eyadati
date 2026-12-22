@@ -102,6 +102,16 @@
         .animate-pulse-ring {
             animation: pulse-ring 2s infinite ease-in-out;
         }
+        .day-toggle {
+            background-color: #f8fafc;
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+        .day-toggle.active {
+            background-color: #0f766e;
+            color: #ffffff;
+            border-color: #0f766e;
+        }
     </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
@@ -748,6 +758,19 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">ساعات العمل</label>
                             <input type="text" id="set-working-hours" placeholder="04:00 م - 10:00 م" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">أيام العمل</label>
+                        <div id="set-working-days-container" class="flex flex-wrap gap-1.5">
+                            <button type="button" data-day="السبت" onclick="toggleClinicWorkingDay(this)" class="day-toggle px-3 py-1.5 rounded-xl border text-xs font-bold transition">السبت</button>
+                            <button type="button" data-day="الأحد" onclick="toggleClinicWorkingDay(this)" class="day-toggle px-3 py-1.5 rounded-xl border text-xs font-bold transition">الأحد</button>
+                            <button type="button" data-day="الاثنين" onclick="toggleClinicWorkingDay(this)" class="day-toggle px-3 py-1.5 rounded-xl border text-xs font-bold transition">الاثنين</button>
+                            <button type="button" data-day="الثلاثاء" onclick="toggleClinicWorkingDay(this)" class="day-toggle px-3 py-1.5 rounded-xl border text-xs font-bold transition">الثلاثاء</button>
+                            <button type="button" data-day="الأربعاء" onclick="toggleClinicWorkingDay(this)" class="day-toggle px-3 py-1.5 rounded-xl border text-xs font-bold transition">الأربعاء</button>
+                            <button type="button" data-day="الخميس" onclick="toggleClinicWorkingDay(this)" class="day-toggle px-3 py-1.5 rounded-xl border text-xs font-bold transition">الخميس</button>
+                            <button type="button" data-day="الجمعة" onclick="toggleClinicWorkingDay(this)" class="day-toggle px-3 py-1.5 rounded-xl border text-xs font-bold transition">الجمعة</button>
                         </div>
                     </div>
 
@@ -2632,6 +2655,31 @@
         // ============================================================
         // 12. الإعدادات وباقات الاشتراك (`plan_tier`: basic 150 / pro 350)
         // ============================================================
+        function toggleClinicWorkingDay(btn) {
+            btn.classList.toggle('active');
+        }
+
+        function getSelectedClinicWorkingDays() {
+            return Array.from(document.querySelectorAll('#set-working-days-container .day-toggle.active'))
+                .map(btn => btn.getAttribute('data-day'));
+        }
+
+        function setClinicWorkingDaysUI(days) {
+            let list = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+            if (Array.isArray(days) && days.length > 0) {
+                list = days;
+            } else if (typeof days === 'string' && days.trim() !== '') {
+                list = days.split(',').map(d => d.trim());
+            }
+            document.querySelectorAll('#set-working-days-container .day-toggle').forEach(btn => {
+                if (list.includes(btn.getAttribute('data-day'))) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
         function populateSettingsFields() {
             if (!currentClinic) return;
             document.getElementById('set-clinic-name').value = getClinicTitle(currentClinic);
@@ -2641,6 +2689,7 @@
             document.getElementById('set-country').value = currentClinic.country || 'EG';
             document.getElementById('set-city').value = currentClinic.city || '';
             document.getElementById('set-working-hours').value = currentClinic.working_hours || '04:00 م - 10:00 م';
+            setClinicWorkingDaysUI(currentClinic.working_days);
         }
 
         async function saveClinicSettings(e) {
@@ -2652,7 +2701,8 @@
                 instapay_link: document.getElementById('set-instapay').value.trim(),
                 country: document.getElementById('set-country').value,
                 city: document.getElementById('set-city').value.trim(),
-                working_hours: document.getElementById('set-working-hours').value.trim()
+                working_hours: document.getElementById('set-working-hours').value.trim(),
+                working_days: getSelectedClinicWorkingDays()
             };
             await persistClinicPatch(patch);
             document.getElementById('dash-clinic-name').textContent = getClinicTitle(currentClinic);
